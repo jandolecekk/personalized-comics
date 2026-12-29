@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="name">
+<title id="name">Last Light. A robot turns off the stars for bedtime. A little one requests a nightlight. The moon comes on.</title>
+<style>
+text{font:bold 19px sans-serif;text-anchor:middle;fill:#172039}
+@keyframes swap{0%,43%{opacity:1}50%,93%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.draft{animation:swap 9s infinite}}
+</style>
+<defs>
+<g id="bot" stroke="#151e36" stroke-width="5" stroke-linejoin="round">
+<path d="M-20 46v22h-14m54-22v22h14M0-32v-22" fill="none"/>
+<circle cy="-53" r="8" fill="#ff705d"/>
+<rect x="-32" y="12" width="64" height="42" rx="14" fill="#fcb851"/>
+<rect x="-49" y="-35" width="98" height="65" rx="23" fill="#ffda76"/>
+<rect x="-36" y="-21" width="74" height="37" rx="17" fill="#182642"/>
+<path d="M-7-8v10m25-10v10" stroke="#8ff8e5" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g id="room">
+<rect width="308" height="344" rx="12" fill="#243257"/>
+<path d="M0 245q60-98 153-43t155-33v152H0" fill="#405783"/>
+<path d="M0 262q145-61 308-8v78q0 12-12 12H12q-12 0-12-12" fill="#73b9bb"/>
+<ellipse cx="92" cy="292" rx="68" ry="10" fill="#367482"/>
+<ellipse cx="232" cy="297" rx="51" ry="7" fill="#367482"/>
+<use href="#bot" x="92" y="222"/>
+<use href="#bot" transform="translate(232 253) scale(-.62 .62)"/>
+</g>
+<g id="bubble"><path d="M38 27h232q18 0 18 18v32q0 18-18 18H130l-39 39 12-39H38q-18 0-18-18V45q0-18 18-18" fill="#fffdf3"/></g>
+<path id="star" d="M0-13 3-3 10 0 3 3 0 13-3 3-10 0-3-3Z" fill="#ffde88"/>
+</defs>
+<g transform="translate(6 8)">
+<use href="#room"/><use href="#star" x="38" y="144"/><use href="#star" x="169" y="123"/><use href="#star" x="261" y="164"/>
+<path d="M204 0v144" stroke="white" stroke-width="3"/><circle cx="204" cy="148" r="10" fill="#ff705d"/>
+<path d="M128 255Q200 253 204 164" fill="none" stroke="#151e36" stroke-width="14" stroke-linecap="round"/>
+<use href="#bubble"/><text x="154" y="68">Stars off. Bedtime.</text>
+</g>
+<g transform="translate(326 8)">
+<use href="#room"/><use href="#bubble" transform="translate(308 0) scale(-1 1)"/>
+<text x="154" y="68">Nightlight?</text>
+</g>
+<g transform="translate(646 8)">
+<use href="#room"/><circle cx="222" cy="141" r="71" fill="#fffeb6" opacity=".16"/>
+<circle cx="222" cy="141" r="53" fill="#ffea94"/>
+<path d="M195 133q7 10 14 0m26 0q7 10 14 0m-36 17q9 7 18 0" fill="none" stroke="#bd7730" stroke-width="4" stroke-linecap="round"/>
+<use href="#bubble"/><text x="154" y="68">Just the small one.</text>
+<g class="draft"><use href="#bubble"/><text x="154" y="68">Okay.</text></g>
+</g>
+</svg>

@@ -21,3 +21,16 @@
 !skills/personalized-comics/assets/gallery-2.png
 !skills/personalized-comics/scripts/run.py
 !docs/flight.svg
+!docs/last-light.svg
+!docs/research.md
+!docs/printing.md
+!docs/mobile.md
+!skills/personalized-comics/assets/gallery-3.png
+!skills/personalized-comics/references/cast.md
+!skills/personalized-comics/references/history.md
+!skills/personalized-comics/scripts/history.py
+!skills/personalized-comics/scripts/mobile.py
+!skills/personalized-comics/scripts/printprep.py
+!tests/test_history.py
+!tests/test_mobile.py
+!tests/test_printprep.py

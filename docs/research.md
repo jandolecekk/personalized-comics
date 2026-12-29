@@ -1,0 +1,14 @@
+# Design decisions for the first release candidate
+
+This is a review of published workflows and documentation. No paid product was benchmarked. The fictional checks below can be repeated after changing either the skill or its host.
+
+| Observation | Product decision | Trial brief and expected behavior |
+| --- | --- | --- |
+| [Dashtoon](https://www.dashtoon.com/ai-comic-generator) presents storyboarding and reusable characters together. [ComicsMaker](https://www.comicsmaker.ai/) describes page versions and design history. | Keep an editable local cast and recoverable sources. Associate photos with specific pages. | “Replace the keeper's coat photo. Leave the silent seascape alone.” Only pages using that reference should lose approval. |
+| [Storyboard That](https://www.storyboardthat.com/lesson-plans/chains-by-laurie-halse-anderson/plot-diagram) breaks narrative arcs into visual beats. | Plan the reveal before panelizing. Compress the setup when space is scarce. | “A robot switches off the stars. Three panels. Give me two endings before drawing.” Expect distinct consequences, zero renders. |
+| [Image generation documentation](https://developers.openai.com/api/docs/guides/image-generation) describes image inputs and editing. Host capabilities vary. | Separate design references from scene direction. Verify likeness visually and use clean art for mutable dialogue. | “Keep the same glasses in profile. Wait for me to approve the sheet.” Stop at the sheet or disclose missing capability. |
+| [Blambot](https://blambot.com/pages/comic-book-grammar-tradition) distinguishes speech and thought conventions. | Fit boxes locally, then check speaker, tail and reading order in the rendered proof. | “Change just the last thought.” Preserve clean art and inspect the new text at reading size. |
+| [KDP](https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6) distinguishes inside from outside edges. [IngramSpark](https://www.ingramspark.com/hubfs/downloads/Print-Book-File-Guidelines.pdf) specifies its own margins and file rules. | Make symmetric bleed optional. It cannot satisfy every binding or vendor template. | “Send this to my printer.” Check trim, spine, gutter, bleed, color and cover template before promising compatibility. |
+| [Agent Skills](https://agentskills.io/specification) supports bundled resources. [Anthropic's skill creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md) recommends testing realistic prompts. | Keep the entry point small and test the copied folder in isolation. | “Make a funny comic about a gull that collects receipts.” Accept a short brief and avoid a mandatory questionnaire. |
+
+For a human evaluation, record the host, available tools, questions asked, image count, whether stops were honored and which panels needed repair. Use synthetic subjects. Script tests cannot establish comic timing, resemblance or readability on a particular device.
