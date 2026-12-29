@@ -80,6 +80,18 @@ class Production(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             comic.plan(self.root)
 
+    def test_bundled_demo(self):
+        for name in ("gallery-1", "gallery-2", "lighthouse"):
+            with Image.open(SKILL / "assets" / (name + ".png")) as im:
+                im.verify()
+        dest = self.root.parent / "bundled example"
+        subprocess.check_output([sys.executable, SKILL / "scripts/run.py", "example", dest])
+        (dest / "art/001.png").write_bytes((SKILL / "assets/lighthouse.png").read_bytes())
+        self.cli("approve", dest, "--page", "1")
+        self.cli("export", dest)
+        for name in ("digital", "A4"):
+            self.assertEqual(len(PdfReader(dest / "exports/1" / (name + ".pdf")).pages), 1)
+
     def test_catalog(self):
         output = self.cli("styles")
         for style in comic.STYLES:

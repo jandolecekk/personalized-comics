@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 216" role="img" aria-labelledby="title">
+<title id="title">Personalized Comics — a gull escapes with a red mug above the lighthouse</title>
+<style>
+@keyframes glide{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,-16px)}}
+@keyframes flap{50%{transform:scaleY(.28)}}
+@keyframes swing{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+@media (prefers-reduced-motion:no-preference){
+#bird{animation:glide 6s ease-in-out infinite}
+#wing{animation:flap 1.4s ease-in-out infinite}
+#cup{animation:swing 2s ease-in-out infinite}}
+</style>
+<rect width="960" height="216" rx="14" fill="#122940"/>
+<circle cx="783" cy="106" r="95" fill="#ffca4a"/>
+<path d="M0 192Q100 154 240 193T490 190T730 192T960 181V216H0Z" fill="#348da2"/>
+<g stroke="#111f32" stroke-width="4" stroke-linejoin="round" fill="#fff6de">
+<path d="M620 202L639 93H663L678 202Z"/>
+<path d="M634 120H667L672 153H628Z" fill="#ef5435"/>
+<path d="M634 94V71H668V94Z" fill="#ffc549"/>
+<path d="M626 71L651 51L676 71Z" fill="#ef5435"/>
+<g transform="translate(765 109)"><g id="bird">
+<path d="M-78 -3L-37 0Q-11 -8 19 -6Q44 -35 57 -9Q33 20 -22 14L-76 9L-61 4Z"/>
+<path id="wing" d="M-28 3Q-51 -6 -76 -60Q-10 -52 10 3"/>
+<circle cx="43" cy="-12" r="2"/>
+<path d="M54 -11L73 -5L52 -3Z" fill="#ffad2c"/>
+<g transform="translate(67 -3)"><g id="cup">
+<path d="M0 2C-24 0 -18 25 0 19" fill="none" stroke="#dc392d" stroke-width="7"/>
+<path d="M0 0H44V27Q44 40 22 40T0 27Z" fill="#ef4934"/>
+</g></g></g></g></g>
+<g font-family="Arial, sans-serif" font-weight="900" font-style="italic">
+<text x="36" y="84" font-size="66" fill="#fff6de">PERSONALIZED</text>
+<text x="34" y="161" font-size="88" fill="#ffca4a">COMICS</text></g>
+</svg>

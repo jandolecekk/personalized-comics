@@ -1,28 +1,31 @@
+![Personalized Comics — a gull escapes with a red mug](docs/flight.svg)
+
 # Personalized Comics
 
-Turn a person's habits, favorite phrases and small adventures into a comic they will recognize. An English-language skill for Codex and Claude Code, with a local Python companion for page planning, review and PDF production.
+**Give your assistant one detail that makes someone unmistakable.** Turn it into a gift comic, direct the story in conversation, and take home a digital PDF and a print edition.
 
-> Make a four-page gift comic about a fictional lighthouse keeper who labels everything. Use warm watercolor, write the dialogue in Spanish and end on a silent visual joke. Show me the storyboard before drawing.
+[Install](#install) · [Compare eight styles](#one-scene-eight-styles) · [Read a finished page](#the-keeper) · [Try the demo](#try-a-complete-book-without-generating-images)
 
-<img src="skills/personalized-comics/assets/lighthouse.png" width="460" alt="Mara labels a kettle and a gull's perch. The gull steals the label. Mara decides to try pencil." />
-
-*The Keeper* is a fictional, AI-illustrated sample in the adventure style. Try its [one-page script](skills/personalized-comics/assets/lighthouse.json) below. New generations will vary.
-
-## Start with a conversation
-
-After installation, give the assistant a brief in your own language. It manages the files. Try one of these starting points.
-
-| Goal | Message |
-| --- | --- |
-| Invent a story | My aunt labels everything. Invent a funny lighthouse mystery in four pages. Keep the ending kind. |
-| Write together | Give me two endings, one ridiculous and one quiet. Let me pick before you draw. |
-| Adapt a draft | Use my attached story. Keep the dialogue verbatim and choose the panel breaks. |
-| Revise one detail | On page three, make the gull's last line a private thought. Keep the rest of the artwork. |
-| Limit cost | Show me the script only. After I approve it, draw one test page and stop. |
-
-For a recurring cast, supply a reference or describe a few distinguishing features. Ask for editable dialogue before drawing if you plan to translate or revise the book. See the [creative workflow](skills/personalized-comics/references/workflows.md).
+> My aunt labels absolutely everything. Make her a lighthouse keeper. Give her a rival who can fly. Three panels, one dry punchline. Show me the page.
 
 ## Install
+
+Paste this into a local Codex or Claude Code session with Git and file access.
+
+```text
+Install the personalized-comics skill from https://github.com/jandolecekk/personalized-comics
+Copy only skills/personalized-comics into my personal skills directory
+(~/.agents/skills for Codex or ~/.claude/skills for Claude Code).
+Keep any existing installation intact. Verify the bundled scripts and assets.
+```
+
+Open a fresh session. Use **`$personalized-comics`** in Codex or **`/personalized-comics`** in Claude Code. Add your idea in any language. Try “Show me the eight styles, then build the included lighthouse demo as a PDF.”
+
+**What you need**
+One skill folder includes the writing guides, gallery, example art and production tools. The assistant writes the story and manages revisions. Original illustrations require image generation in your host or artwork you supply. Image use may count toward your plan. PDF tools use [uv](https://docs.astral.sh/uv/) or Python 3.10+ with venv and pip. The launcher can download dependencies on first use. No separate image API key is used by the scripts.
+
+<details>
+<summary>Manual installation on macOS and Linux</summary>
 
 Clone into a fresh directory. On macOS or Linux, choose one of the following from the repository root. The commands copy only the skill. Check for an existing installation before updating.
 
@@ -49,6 +52,36 @@ cp -R skills/personalized-comics ~/.claude/skills/
 
 Try `/personalized-comics` with your brief. The same [skill instructions](skills/personalized-comics/SKILL.md) work as a manual guide.
 
+</details>
+
+## One scene, eight styles
+
+Mara gets one sip of tea before the gull intervenes. Compare the same moment in all eight art directions. Open either sheet for the full illustration.
+
+<img src="skills/personalized-comics/assets/gallery-1.png" width="49%" alt="Adventure, watercolor, noir and manga versions of the mug theft" /> <img src="skills/personalized-comics/assets/gallery-2.png" width="49%" alt="Sunday, retro space, paper cut and clear line versions of the mug theft" />
+
+> Keep the paper-cut textures. Give the gull a deadpan expression. Save the red mug for the last panel.
+
+## The Keeper
+
+<img src="skills/personalized-comics/assets/lighthouse.png" width="460" alt="Mara labels a kettle and a gull's perch. The gull steals the label. Mara decides to try pencil." />
+
+*The Keeper* is a fictional, AI-illustrated sample in the adventure style. Try its [one-page script](skills/personalized-comics/assets/lighthouse.json) below. New generations will vary.
+
+## Start with a conversation
+
+After installation, give the assistant a brief in your own language. It manages the files. Try one of these starting points.
+
+| Goal | Message |
+| --- | --- |
+| Invent a story | My aunt labels everything. Invent a funny lighthouse mystery in four pages. Keep the ending kind. |
+| Write together | Give me two endings, one ridiculous and one quiet. Let me pick before you draw. |
+| Adapt a draft | Use my attached story. Keep the dialogue verbatim and choose the panel breaks. |
+| Revise one detail | On page three, make the gull's last line a private thought. Keep the rest of the artwork. |
+| Limit cost | Show me the script only. After I approve it, draw one test page and stop. |
+
+For a recurring cast, supply a reference or describe a few distinguishing features. Ask for editable dialogue before drawing if you plan to translate or revise the book. See the [creative workflow](skills/personalized-comics/references/workflows.md).
+
 ## What to bring
 
 A few sentences are enough. What would your hero do that nobody else would do? What is a joke they would actually enjoy? Where does the story happen? Give a length, language, tone and any topics to avoid. Reference photos are optional. For print, mention the trim size and printer specifications early.
@@ -71,6 +104,8 @@ The assistant can interview you, write dialogue, design a recurring cast and dir
 These are text art directions. Add a named entry to [styles.json](skills/personalized-comics/references/styles.json) to extend the catalog. For a single book, add an optional top-level `art_notes` string. Keep likeness, lighting and lettering decisions consistent across pages.
 
 ## Optional local workflow
+
+The assistant can run these steps for you. To run them directly without uv, substitute `python3 skills/personalized-comics/scripts/run.py` for `uv run --script skills/personalized-comics/scripts/comic.py` below.
 
 Install [uv](https://docs.astral.sh/uv/) or use Python 3.10+ with the dependencies listed at the top of the script. The first uv run may download dependencies. The CLI works without an AI account.
 
