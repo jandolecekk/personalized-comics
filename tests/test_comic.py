@@ -1,5 +1,6 @@
 import json
 import sys
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -29,6 +30,15 @@ class Production(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             comic.run(self.root, cmd, page, "A4", 10, 300)
         return out.getvalue()
+
+    def cli(self, *args):
+        return subprocess.check_output(
+            [sys.executable, SKILL / "scripts/comic.py", *args], text=True)
+
+    def test_example(self):
+        target = self.root.parent / "example"
+        self.cli("example", target)
+        self.assertIn("Pencil next time.", (target / "prompts/001.txt").read_text())
 
     def test_roundtrip(self):
         self.assertIn("missing", self.call("plan"))

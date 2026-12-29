@@ -149,7 +149,7 @@ def notes(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -160,7 +160,13 @@ def main():
     parser.add_argument("--dpi", type=int, default=300, help="Warn below this effective print resolution")
     a = parser.parse_args()
     try:
-        if a.command == "init":
+        if a.command == "example":
+            demo = Path(__file__).resolve().parents[1] / "assets/lighthouse.json"
+            book = json.loads(demo.read_text(encoding="utf8"))
+            init(a.path, len(book["pages"]), book["style"], book["language"])
+            write(a.path / "book.json", book)
+            run(a.path, "plan", 0, a.size, a.margin, a.dpi)
+        elif a.command == "init":
             init(a.path, a.pages, a.style, a.language)
         elif a.command == "notes":
             notes(a.path)

@@ -1,0 +1,17 @@
+{
+  "title": "The Keeper",
+  "language": "English",
+  "style": "clear-line",
+  "direction": "LTR",
+  "cast": {"keeper": "Mara, square glasses, yellow raincoat", "gull": "Small gray gull, one black tail feather"},
+  "continuity": "Blue hour at a lighthouse. Wind blows left.",
+  "pages": [{
+    "scene": "Three strips. 1. Mara labels the kettle. 2. A gull examines a label on its perch. 3. Empty perch. The gull flies away carrying the label.",
+    "cast": ["keeper", "gull"],
+    "lines": [
+      {"panel": 1, "speaker": "-", "kind": "caption", "text": "KETTLE"},
+      {"panel": 2, "speaker": "-", "kind": "caption", "text": "RESIDENT GULL"},
+      {"panel": 3, "speaker": "keeper", "kind": "speech", "text": "Pencil next time."}
+    ]
+  }]
+}

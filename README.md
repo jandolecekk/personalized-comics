@@ -62,6 +62,8 @@ book="$HOME/Comics/lighthouse"
 comic init "$book" --pages 4 --style watercolor --language Spanish
 ```
 
+For a ready-made fictional example, run `comic example "$HOME/Comics/demo"` in a fresh directory instead. It writes the manifest and first prompt without requesting artwork.
+
 Fill in `book.json` using the [working manifest example](skills/personalized-comics/SKILL.md#produce-and-revise). Count covers in the page total. Each listed speaker must be in the page cast. Use a dash for unsigned captions or sound effects. Specify panel order inside the scene.
 
 ```sh

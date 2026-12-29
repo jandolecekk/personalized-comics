@@ -10,3 +10,4 @@
 !tests/test_comic.py
 !.github/workflows/test.yml
 .venv/
+!skills/personalized-comics/assets/lighthouse.json
