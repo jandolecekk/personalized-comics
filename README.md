@@ -204,3 +204,7 @@ For contributions, include a fictional reproduction and a regression test. Revie
 ## Design references
 
 The folder layout follows the [Agent Skills specification](https://agentskills.io/specification). Installation paths follow [Codex](https://developers.openai.com/codex/skills) and [Claude Code](https://code.claude.com/docs/en/skills). Separate lettering and visual review address [text placement and consistency limits](https://developers.openai.com/api/docs/guides/image-generation). The [Blambot lettering guide](https://blambot.com/pages/comic-book-grammar-tradition) informed the different tails for speech and thoughts.
+
+## License
+
+The [MIT License](LICENSE) covers this entire repository, including the skill, scripts, documentation, illustrations, animations and example comics.

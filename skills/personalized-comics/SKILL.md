@@ -1,5 +1,6 @@
 ---
 name: personalized-comics
+license: MIT
 description: Create or revise personalized illustrated comics from interviews, anecdotes and optional reference photos. Use for gift comics, family stories, consistent recurring characters, dialogue, annotated comic PDF revisions and digital or print editions.
 ---
 

@@ -34,3 +34,6 @@
 !tests/test_history.py
 !tests/test_mobile.py
 !tests/test_printprep.py
+
+!LICENSE
+!skills/personalized-comics/LICENSE
