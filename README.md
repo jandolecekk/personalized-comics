@@ -4,7 +4,7 @@
 
 **Give your assistant one detail that makes someone unmistakable.** Turn it into a gift comic, direct the story in conversation, and take home a digital PDF and a print edition.
 
-[Install](#install) · [Compare eight styles](#one-scene-eight-styles) · [Read a finished page](#the-keeper) · [Try the demo](#try-a-complete-book-without-generating-images)
+[Install](#install) · [Compare 12 styles](#one-scene-twelve-styles) · [Read a finished page](#the-keeper) · [Try the demo](#try-a-complete-book-without-generating-images)
 
 > My aunt labels absolutely everything. Make her a lighthouse keeper. Give her a rival who can fly. Three panels, one dry punchline. Show me the page.
 
@@ -19,7 +19,7 @@ Copy only skills/personalized-comics into my personal skills directory
 Keep any existing installation intact. Verify the bundled scripts and assets.
 ```
 
-Open a fresh session. Use **`$personalized-comics`** in Codex or **`/personalized-comics`** in Claude Code. Add your idea in any language. Try “Show me the eight styles, then build the included lighthouse demo as a PDF.”
+Open a fresh session. Use **`$personalized-comics`** in Codex or **`/personalized-comics`** in Claude Code. Add your idea in any language. Try “Show me the twelve styles, then build the included lighthouse demo as a PDF.”
 
 **What you need**
 One skill folder includes the writing guides, gallery, example art and production tools. The assistant writes the story and manages revisions. Original illustrations require image generation in your host or artwork you supply. Image use may count toward your plan. PDF tools use [uv](https://docs.astral.sh/uv/) or Python 3.10+ with venv and pip. The launcher can download dependencies on first use. No separate image API key is used by the scripts.
@@ -54,11 +54,11 @@ Try `/personalized-comics` with your brief. The same [skill instructions](skills
 
 </details>
 
-## One scene, eight styles
+## One scene, twelve styles
 
-Mara gets one sip of tea before the gull intervenes. Compare the same moment in all eight art directions. Open either sheet for the full illustration.
+Mara gets one sip of tea before the gull intervenes. Compare the same moment in all twelve art directions. Open any sheet for the full illustration.
 
-<img src="skills/personalized-comics/assets/gallery-1.png" width="49%" alt="Adventure, watercolor, noir and manga versions of the mug theft" /> <img src="skills/personalized-comics/assets/gallery-2.png" width="49%" alt="Sunday, retro space, paper cut and clear line versions of the mug theft" />
+<img src="skills/personalized-comics/assets/gallery-1.png" width="32%" alt="Adventure, watercolor, noir and manga versions of the mug theft" /> <img src="skills/personalized-comics/assets/gallery-2.png" width="32%" alt="Sunday, retro space, paper cut and clear line versions of the mug theft" /> <img src="skills/personalized-comics/assets/gallery-3.png" width="32%" alt="Linocut, clay, risograph and pastel versions of the mug theft" />
 
 > Keep the paper-cut textures. Give the gull a deadpan expression. Save the red mug for the last panel.
 
@@ -67,6 +67,14 @@ Mara gets one sip of tea before the gull intervenes. Compare the same moment in 
 <img src="skills/personalized-comics/assets/lighthouse.png" width="460" alt="Mara labels a kettle and a gull's perch. The gull steals the label. Mara decides to try pencil." />
 
 *The Keeper* is a fictional, AI-illustrated sample in the adventure style. Try its [one-page script](skills/personalized-comics/assets/lighthouse.json) below. New generations will vary.
+
+## Last Light
+
+> A robot switches off the stars every night. Its kid is afraid of the dark. Give me a kinder last line without changing the drawing.
+
+![Last Light, an animated lettering study. The robot switches on the moon and changes Okay to Just the small one.](docs/last-light.svg)
+
+The final balloon alternates between two endings. This hand-coded SVG illustrates a revision. In a book, ask for **editable dialogue** so the assistant can reletter clean art without spending another image generation.
 
 ## Start with a conversation
 
@@ -100,6 +108,10 @@ The assistant can interview you, write dialogue, design a recurring cast and dir
 | retro-space | Midcentury sci-fi and halftones |
 | paper-cut | Layered tactile shapes |
 | clear-line | Precise outlines and pastel flats |
+| linocut | Carved blue shadows and saffron light |
+| clay | Sculpted miniatures under studio lights |
+| risograph | Overlapping fluorescent ink and grain |
+| pastel | Chalk marks against a charcoal dusk |
 
 These are text art directions. Add a named entry to [styles.json](skills/personalized-comics/references/styles.json) to extend the catalog. For a single book, add an optional top-level `art_notes` string. Keep likeness, lighting and lettering decisions consistent across pages.
 
@@ -155,7 +167,9 @@ comic approve "$book" --page 4
 comic export "$book" --size A4 --margin 10 --dpi 300
 ```
 
-Each export writes a new numbered folder under `exports/`. Digital PDFs fit the artwork. A4, A5 and Letter print PDFs preserve proportions with margins in millimeters, in reading order. Resolution warnings do not resample artwork. This is a white-margin workflow without bleed, CMYK conversion, PDF/X certification or booklet imposition.
+Each export writes a new numbered folder under `exports/`. Digital PDFs fit the artwork. A4, A5 and Letter print PDFs preserve proportions with margins in millimeters, in reading order. Resolution warnings do not resample artwork. For edge-to-edge art, follow the [print guide](docs/printing.md) before generating images. Run `comic preflight "$book" --size A4 --bleed 3 --safe 5` and repeat those settings at proof and export. This adds a symmetric bleed PDF. Printer-specific templates, CMYK conversion, PDF/X certification and imposition remain external steps.
+
+For a [scrolling offline edition](docs/mobile.md), run `python3 skills/personalized-comics/scripts/run.py mobile "$book/exports/1/digital.pdf" --title "The Keeper"` with your own title and version. The HTML embeds raster pages and needs no server.
 
 ## Dialogue and continuity
 
@@ -167,13 +181,25 @@ Add [box coordinates](skills/personalized-comics/references/workflows.md#editabl
 
 Run `comic status "$book"` for a read-only check. It distinguishes missing art, new pages awaiting review, changed prompts and replaced illustrations.
 
-Run `comic notes "$book/review.pdf"` for one JSON record per embedded PDF annotation. Check flattened notes and drawings visually. Work from clean originals. Edit the manifest and rerun `plan`. Any changed prompt or PNG loses its approved status. If the only change is a reference photo, manually review the related pages. Keep earlier art in a separate version folder before replacing a page.
+Run `comic notes "$book/review.pdf"` for one JSON record per embedded PDF annotation. Check flattened notes and drawings visually. Work from clean originals. Edit the manifest and rerun `plan`. Any changed prompt or PNG loses its approved status. Changes to photos mapped in the [cast profile](skills/personalized-comics/references/cast.md) reopen only pages using the affected character. Review other attachments manually. Before edits, [save a private revision](skills/personalized-comics/references/history.md). Restoring creates a separate project. Snapshots retain unencrypted copies of earlier photos.
+
+## Troubleshooting
+
+| Symptom | What to ask the assistant |
+| --- | --- |
+| The skill does not appear | Check that the copied folder contains SKILL.md directly. Start a fresh session. |
+| No image tool is available | Prepare the storyboard, cast notes and prompts, or use supplied drawings. Try the bundled demo for PDF output. |
+| The first run stalls | Check network access for dependency installation and verify Python 3.10+ with venv and pip or uv. |
+| Lettering overflows | Enlarge the box or shorten the line, then proof that page with `--page N`. |
+| Missing accents or symbols | Supply a licensed TrueType font with the needed glyphs. Complex shaping and bidirectional text need separate lettering. |
+| The bleed check fails | Check the aspect ratio against the full bleed size. Extend the background or use margins. |
+| Export says review | Run status, inspect the affected proof, then record QA for those pages. |
 
 ## Privacy and development
 
 Use a fresh private directory outside the clone for each recipient. The project initializer adds a local ignore file. This is not encryption. A host may transmit content to its model provider. Use only material you have permission to process. Use fictional cases in issues, tests and contributions.
 
-Run `python -m unittest discover -s tests` with the script dependencies installed. Tests use synthetic images and temporary files.
+For contributions, include a fictional reproduction and a regression test. Review the [design research and trial briefs](docs/research.md). Run `python -m unittest discover -s tests` with the dependencies from both comic.py and mobile.py installed. Tests use synthetic images and temporary files.
 
 ## Design references
 
