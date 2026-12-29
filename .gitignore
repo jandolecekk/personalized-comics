@@ -1,0 +1,12 @@
+*
+!*/
+!.gitignore
+!README.md
+!skills/personalized-comics/SKILL.md
+!skills/personalized-comics/scripts/comic.py
+!skills/personalized-comics/references/styles.json
+!skills/personalized-comics/references/story.md
+!skills/personalized-comics/agents/openai.yaml
+!tests/test_comic.py
+!.github/workflows/test.yml
+.venv/

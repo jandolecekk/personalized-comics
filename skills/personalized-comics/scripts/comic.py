@@ -1,0 +1,174 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pypdf>=6,<7", "pillow>=12,<13", "reportlab>=4,<5"]
+# ///
+"""Local comic production helpers. No image service or credentials required."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+STYLES = json.loads((Path(__file__).resolve().parents[1] / "references/styles.json").read_text())
+SIZES = {"A4": (210, 297), "A5": (148, 210), "Letter": (215.9, 279.4)}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def write(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+
+
+def init(root, count, style, language):
+    require(1 <= count <= 200, "Specify 1–200 pages including covers")
+    pages = [{"scene": "", "cast": [], "lines": []} for _ in range(count)]
+    root.mkdir(parents=True, mode=0o700)
+    (root / ".gitignore").write_text("*\n")
+    for folder in ("art", "refs", "prompts"):
+        (root / folder).mkdir()
+    write(root / "book.json", dict(title="", language=language, style=style,
+          direction="LTR", cast={}, continuity="", pages=pages))
+
+
+def prompts(book):
+    style = STYLES[book["style"]]
+    require(book["direction"] in ("LTR", "RTL"), "Use LTR or RTL")
+    require(book["title"].strip() and book["pages"], "Title and pages required")
+    for index, page in enumerate(book["pages"], 1):
+        ids = page["cast"]
+        require(page["scene"].strip(), f"Page {index} needs a scene")
+        cast = {key: book["cast"][key] for key in ids}
+        lines = []
+        for line in page["lines"]:
+            who, kind, words = line["speaker"], line["kind"], line["text"]
+            require(kind in ("speech", "thought", "caption", "sfx"), "Unknown lettering kind")
+            require(who in cast or (who == "-" and kind in ("caption", "sfx")),
+                    f"Page {index} has an unlisted speaker {who}")
+            require(words.strip(), "Empty lettering")
+            lines.append(f"Panel {line['panel']} | {who} | {kind} | {words}")
+        yield "\n".join([
+            f"One complete portrait comic page. {book['direction']}. Language {book['language']}.",
+            style, book.get("art_notes", ""), book["continuity"],
+            *[f"{k} — {v}" for k, v in cast.items()],
+            page["scene"], "Render only the following lettering exactly, in order.",
+            "Speech tails to speakers, dotted clouds to thinkers. Never print labels or panel numbers.",
+            *lines, "No extra text. Keep faces, hands and lettering inside the safe area."
+        ])
+
+
+def plan(root):
+    book = json.loads((root / "book.json").read_text(encoding="utf8"))
+    return {f"{i:03}": text for i, text in enumerate(prompts(book), 1)}
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def run(root, command, page, size, margin, dpi):
+    from PIL import Image
+    pages = plan(root)
+    ledger = root / "approved.json"
+    approved = json.loads(ledger.read_text()) if ledger.exists() else {}
+    if command == "approve":
+        require(f"{page:03}" in pages, "Page outside book")
+    paths = []
+    pending = []
+    for key, text in pages.items():
+        path = root / "art" / (key + ".png")
+        if command == "plan":
+            (root / "prompts" / (key + ".txt")).write_text(text, encoding="utf8")
+        state = "art missing"
+        if path.is_file():
+            with Image.open(path) as im:
+                require(im.format == "PNG", f"Expected PNG for {key}")
+                im.load()
+            record = [digest(text), hashlib.sha256(path.read_bytes()).hexdigest()]
+            if command == "approve" and int(key) == page:
+                approved[key] = record
+            state = "approved" if approved.get(key) == record else "review"
+        if state != "approved":
+            pending.append(key)
+        paths.append(path)
+        print(key, state)
+    if command == "approve":
+        require(paths[page-1].exists(), "Missing page")
+        write(ledger, approved)
+    if command == "export":
+        require(not pending, "Missing or unreviewed pages: " + ", ".join(pending))
+        export(root, paths, size, margin, dpi)
+
+
+def export(root, paths, size, margin, dpi):
+    from PIL import Image
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.lib.units import mm
+    from pypdf import PdfReader
+    width, height = (x * mm for x in SIZES[size])
+    pad = margin * mm
+    require(0 <= pad < min(width, height)/2 and dpi > 0, "Invalid margin or resolution target")
+    dest = root / "exports"
+    dest.mkdir(exist_ok=True)
+    version = 1
+    while (dest / str(version)).exists():
+        version += 1
+    dest = dest / str(version)
+    dest.mkdir()
+    print("Writing", dest)
+    for name in (size, "digital"):
+        path = dest / (name + ".pdf")
+        doc = Canvas(str(path), pagesize=(width, height))
+        for art in paths:
+            with Image.open(art) as im:
+                w, h = im.size
+            scale = min((width-2*pad)/w, (height-2*pad)/h)
+            if name == "digital":
+                scale = 540/w
+                x, y = 0, 0
+                doc.setPageSize((540, h*scale))
+            else:
+                x, y = (width-w*scale)/2, (height-h*scale)/2
+                print(art.name, round(72/scale), "ppi", "LOW" if 72/scale < dpi else "OK")
+            doc.drawImage(str(art), x, y, w*scale, h*scale, mask="auto")
+            doc.showPage()
+        doc.save()
+        require(len(PdfReader(path).pages) == len(paths), "PDF page count mismatch")
+
+
+def notes(path):
+    from pypdf import PdfReader
+    for i, page in enumerate(PdfReader(path).pages, 1):
+        for ref in page["/Annots"] if "/Annots" in page else []:
+            obj = ref.get_object()
+            print(json.dumps(dict(page=i, box=list(obj.get("/Rect", [])),
+                  kind=str(obj.get("/Subtype")), text=str(obj.get("/Contents", ""))),
+                  ensure_ascii=False))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["init", "plan", "approve", "export", "notes"])
+    parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
+    parser.add_argument("--pages", type=int, default=4)
+    parser.add_argument("--style", choices=STYLES, default="adventure")
+    parser.add_argument("--language", default="English")
+    parser.add_argument("--page", type=int, default=0)
+    parser.add_argument("--size", choices=SIZES, default="A4")
+    parser.add_argument("--margin", type=float, default=10, help="Print margin in mm")
+    parser.add_argument("--dpi", type=int, default=300, help="Warn below this effective print resolution")
+    a = parser.parse_args()
+    try:
+        if a.command == "init":
+            init(a.path, a.pages, a.style, a.language)
+        elif a.command == "notes":
+            notes(a.path)
+        else:
+            run(a.path, a.command, a.page, a.size, a.margin, a.dpi)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

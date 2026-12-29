@@ -1,0 +1,70 @@
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+from PIL import Image
+from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import Text
+
+SKILL = Path(__file__).resolve().parents[1] / "skills/personalized-comics"
+sys.path.insert(0, str(SKILL / "scripts"))
+import comic
+
+
+class Production(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "draft"
+        comic.init(self.root, 2, "noir", "English")
+        self.book = json.loads((SKILL / "SKILL.md").read_text().split("```json")[1].split("```")[0])
+        self.book["pages"].append(dict(scene="Silent empty sea", cast=[], lines=[]))
+        comic.write(self.root / "book.json", self.book)
+
+    def call(self, cmd, page=0):
+        with redirect_stdout(StringIO()) as out:
+            comic.run(self.root, cmd, page, "A4", 10, 300)
+        return out.getvalue()
+
+    def test_roundtrip(self):
+        self.assertIn("missing", self.call("plan"))
+        for i in [1, 2]:
+            Image.new("RGB", (300, 400), (100*i, 20, 10)).save(self.root / f"art/{i:03}.png")
+            self.call("approve", i)
+        self.assertIn("LOW", self.call("export"))
+        for filename, width in [("A4", 210*72/25.4), ("digital", 540)]:
+            pdf = PdfReader(self.root / f"exports/1/{filename}.pdf")
+            self.assertEqual(len(pdf.pages), 2)
+            for i, page in enumerate(pdf.pages, 1):
+                self.assertAlmostEqual(float(page.mediabox.width), width, places=3)
+                self.assertEqual(page.images[0].image.getpixel((1, 1))[0], i*100)
+        self.book["cast"]["gull"] = "White gull"
+        comic.write(self.root / "book.json", self.book)
+        self.assertEqual(self.call("plan").splitlines(), ["001 review", "002 approved"])
+        with self.assertRaises(ValueError):
+            self.call("export")
+        Image.new("RGB", (20, 30)).save(self.root / "art/002.png")
+        self.assertIn("002 review", self.call("plan"))
+
+    def test_styles_and_speaker(self):
+        for style in comic.STYLES:
+            self.book["style"] = style
+            self.assertIn(comic.STYLES[style], next(comic.prompts(self.book)))
+        self.book["pages"][0]["lines"][2]["speaker"] = "ghost"
+        with self.assertRaises(ValueError):
+            list(comic.prompts(self.book))
+
+    def test_annotation(self):
+        pdf = PdfWriter()
+        pdf.add_blank_page(width=400, height=500)
+        pdf.add_annotation(0, Text(rect=(10, 30, 80, 90), text="Change the hat"))
+        path = self.root / "review.pdf"
+        pdf.write(path)
+        with redirect_stdout(StringIO()) as out:
+            comic.notes(path)
+        note = json.loads(out.getvalue())
+        self.assertEqual((note["page"], note["text"]), (1, "Change the hat"))

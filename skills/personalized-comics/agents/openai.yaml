@@ -1,0 +1,4 @@
+interface:
+  display_name: "Personalized Comics"
+  short_description: "Turn personal stories into illustrated gift comics"
+  default_prompt: "Use $personalized-comics to turn my anecdotes into a gift comic and prepare a digital edition."
