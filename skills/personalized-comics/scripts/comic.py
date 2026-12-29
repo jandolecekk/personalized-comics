@@ -52,6 +52,7 @@ def prompts(book):
             f"One complete portrait comic page. {book['direction']}. Language {book['language']}.",
             style, book.get("art_notes", ""), book["continuity"],
             *[f"{k} — {v}" for k, v in cast.items()],
+            *[f"{k}: {page[k]}" for k in ("panel_count", "before", "after") if page.get(k)],
             page["scene"], "Render only the following lettering exactly, in order.",
             "Speech tails to speakers, dotted clouds to thinkers. Never print labels or panel numbers.",
             *lines, "No extra text. Keep faces, hands and lettering inside the safe area."
@@ -157,7 +158,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["status", "example", "init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["lint", "status", "example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -176,6 +177,10 @@ def main():
             run(a.path, "plan", 0, a.size, a.margin, a.dpi)
         elif a.command == "init":
             init(a.path, a.pages, a.style, a.language)
+        elif a.command == "lint":
+            from storycheck import check
+            book = json.loads((a.path / "book.json").read_text(encoding="utf8"))
+            print("\n".join(check(book)) or "No warnings")
         elif a.command == "notes":
             notes(a.path)
         else:

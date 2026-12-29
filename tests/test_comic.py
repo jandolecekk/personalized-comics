@@ -35,6 +35,13 @@ class Production(unittest.TestCase):
         return subprocess.check_output(
             [sys.executable, SKILL / "scripts/comic.py", *args], text=True)
 
+    def test_states(self):
+        self.book["pages"][0]["after"] = {"label": "gone"}
+        self.book["pages"][1]["before"] = {"label": "attached"}
+        comic.write(self.root / "book.json", self.book)
+        self.assertIn("Page 2", self.cli("lint", self.root))
+        self.assertIn("gone", comic.plan(self.root)["001"])
+
     def test_catalog(self):
         output = self.cli("styles")
         for style in comic.STYLES:

@@ -11,3 +11,6 @@
 !.github/workflows/test.yml
 .venv/
 !skills/personalized-comics/assets/lighthouse.json
+!skills/personalized-comics/scripts/storycheck.py
+!skills/personalized-comics/references/continuity.md
+!tests/test_storycheck.py
