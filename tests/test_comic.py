@@ -35,6 +35,32 @@ class Production(unittest.TestCase):
         return subprocess.check_output(
             [sys.executable, SKILL / "scripts/comic.py", *args], text=True)
 
+    def test_references_and_single_proof(self):
+        self.book["references"] = {"keeper": ["private.png"]}
+        comic.write(self.root / "book.json", self.book)
+        photo = self.root / "refs/private.png"
+        Image.new("RGB", (20, 30)).save(photo)
+        self.assertNotIn("private.png", self.cli("sheets", self.root))
+        for page in (1, 2):
+            Image.new("RGB", (80, 90)).save(self.root / f"art/{page:03}.png")
+            self.call("approve", page)
+            if page == 1:
+                self.call("proof", page)
+                self.assertEqual(len(PdfReader(self.root / "proofs/1/digital.pdf").pages), 1)
+        Image.new("RGB", (21, 30)).save(photo)
+        status = self.call("status")
+        self.assertIn("001 review (references changed)", status)
+        self.assertIn("002 approved", status)
+        del self.book["references"]
+        comic.write(self.root / "book.json", self.book)
+        self.assertIn("references changed", self.call("status"))
+
+    def test_reference_escape(self):
+        self.book["references"] = {"keeper": ["../book.json"]}
+        comic.write(self.root / "book.json", self.book)
+        with self.assertRaisesRegex(ValueError, "unsafe reference"):
+            self.call("plan")
+
     def test_script(self):
         story = self.cli("script", self.root)
         self.assertIn("keeper (speech) — Pencil next time.", story)

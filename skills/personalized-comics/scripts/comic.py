@@ -74,11 +74,38 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def reference_ids(root, book):
+    folder = root / "refs"
+    result = {}
+    for who, names in book.get("references", {}).items():
+        require(who in book["cast"] and isinstance(names, list), "Invalid cast reference list")
+        hashes = []
+        for name in names:
+            path = folder / name
+            require(not folder.is_symlink() and not Path(name).is_absolute()
+                    and ".." not in Path(name).parts and path.is_file()
+                    and path.resolve().is_relative_to(folder.resolve()),
+                    f"Missing or unsafe reference for {who}")
+            hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())
+        if hashes:
+            result[who] = hashes
+    return result
+
+
+def sheets(book):
+    for who, description in book["cast"].items():
+        print(f"## {who}\n", STYLES[book["style"]], book.get("art_notes", ""),
+              description, "Character sheet on a plain field, no lettering. Match the supplied "
+              "references. Front, three-quarter, profile and full-body views in one outfit. "
+              "Repeat signature props. Show delight, suspicion and relief.", sep="\n")
+
+
 def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
     from PIL import Image
     book = json.loads((root / "book.json").read_text(encoding="utf8"))
     pages = {f"{i:03}": text for i, text in enumerate(prompts(book), 1)}
     overlays = [[line for line in p["lines"] if "box" in line] for p in book["pages"]]
+    references = reference_ids(root, book)
     font = root / "font.ttf"
     font_id = hashlib.sha256(font.read_bytes()).hexdigest() if font.exists() else ""
     ledger = root / "approved.json"
@@ -100,11 +127,16 @@ def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
             overlay = overlays[int(key)-1]
             if overlay:
                 record.append(digest(json.dumps(overlay, sort_keys=True) + font_id))
+            used = {k: references[k] for k in book["pages"][int(key)-1]["cast"] if k in references}
+            if used:
+                if not overlay:
+                    record.append(None)
+                record.append(digest(json.dumps(used, sort_keys=True)))
             if command == "approve" and int(key) == page:
                 approved[key] = record
             state = "approved" if approved.get(key) == record else "review"
             if state == "review" and key in approved:
-                causes = [label for label, old, new in zip(("prompt", "art", "lettering"), approved[key]+[None], record+[None]) if old != new]
+                causes = [label for label, old, new in zip(("prompt", "art", "lettering", "references"), approved[key]+[None]*4, record+[None]*4) if old != new]
                 state += " (" + ", ".join(causes) + " changed)"
         if state != "approved":
             pending.append(key)
@@ -117,7 +149,10 @@ def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
         require(not pending, "Missing or unreviewed pages: " + ", ".join(pending))
         export(root, paths, size, margin, dpi, overlays, bleed=bleed, safe=safe)
     if command == "proof":
-        require(all(p.exists() for p in paths), "Proof needs art for every page")
+        if page:
+            require(1 <= page <= len(paths), "Page outside book")
+            paths, overlays = [paths[page-1]], [overlays[page-1]]
+        require(all(p.exists() for p in paths), "Proof needs art for every selected page")
         export(root, paths, size, margin, dpi, overlays, proof=True, bleed=bleed, safe=safe)
     if command == "preflight":
         from printprep import preflight
@@ -188,7 +223,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["script", "proof", "lint", "status", "example", "init", "plan", "approve", "preflight", "export", "notes"])
+    parser.add_argument("command", choices=["sheets", "script", "proof", "lint", "status", "example", "init", "plan", "approve", "preflight", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -209,6 +244,8 @@ def main():
             run(a.path, "plan", 0, a.size, a.margin, a.dpi)
         elif a.command == "init":
             init(a.path, a.pages, a.style, a.language)
+        elif a.command == "sheets":
+            sheets(json.loads((a.path / "book.json").read_text(encoding="utf8")))
         elif a.command == "script":
             book = json.loads((a.path / "book.json").read_text(encoding="utf8"))
             print("#", book["title"])
