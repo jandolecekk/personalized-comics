@@ -74,6 +74,26 @@ class Production(unittest.TestCase):
         full = PdfReader(self.cli("compare", self.root).strip())
         self.assertEqual(len(full.pages), 2)
 
+    def test_recurring_design(self):
+        self.book["designs"] = {"pier": "A cracked oak pier"}
+        self.book["pages"][1]["designs"] = ["pier"]
+        self.book["references"] = {"pier": ["oak.png"]}
+        comic.write(self.root / "book.json", self.book)
+        ref = self.root / "refs/oak.png"
+        Image.new("RGB", (20, 20)).save(ref)
+        self.assertIn("A cracked oak pier", self.cli("sheets", self.root))
+        self.assertNotIn("oak pier", comic.plan(self.root)["001"])
+        self.assertIn("oak pier", comic.plan(self.root)["002"])
+        for n in (1, 2):
+            Image.new("RGB", (50, 50)).save(self.root / f"art/{n:03}.png")
+            self.call("approve", n)
+        Image.new("RGB", (21, 21)).save(ref)
+        self.assertEqual(self.call("status").splitlines(),
+                         ["001 approved", "002 review (references changed)"])
+        proof = PdfReader(self.cli("compare", self.root, "--character", "pier").strip())
+        self.assertNotIn("Page 1", proof.pages[0].extract_text())
+        self.assertIn("Design 1", proof.pages[0].extract_text())
+
     def test_compare_pixels(self):
         from compare import review_image
         for mode, value, expected in (("I;16", 30000, 116), ("RGBA", (0, 0, 0, 0), 255)):

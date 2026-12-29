@@ -22,15 +22,17 @@ def review_image(source):
 
 
 def compare(root, book, who=None):
-    if who is not None and who not in book["cast"]:
-        raise ValueError("Choose a character ID from the cast")
+    keys = [*book["cast"], *book.get("designs", {})]
+    if who is not None and who not in keys:
+        raise ValueError("Choose a cast or design ID")
     items = []
-    for index, key in enumerate(book["cast"], 1):
+    for index, key in enumerate(keys, 1):
         if who is None or who == key:
             for n, filename in enumerate(book.get("references", {}).get(key, []), 1):
-                items.append((f"Cast {index} / ref {n}", root / "refs" / filename))
+                tag = f"Cast {index}" if key in book["cast"] else f"Design {index-len(book['cast'])}"
+                items.append((f"{tag} / ref {n}", root / "refs" / filename))
     for number, page in enumerate(book["pages"], 1):
-        if who is None or who in page["cast"]:
+        if who is None or who in page["cast"] or who in page.get("designs", []):
             items.append((f"Page {number}", root / "art" / f"{number:03}.png"))
     if not items:
         raise ValueError("No matching pages or references")

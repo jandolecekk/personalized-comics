@@ -32,7 +32,17 @@ def init(root, count, style, language):
           direction="LTR", cast={}, continuity="", pages=pages))
 
 
+def designs(book):
+    entries = book.get("designs", {})
+    require(isinstance(entries, dict) and not entries.keys() & book["cast"].keys(),
+            "Use distinct IDs for the cast and the designs")
+    require(all(isinstance(value, str) and value.strip() for value in entries.values()),
+            "Give each design a visual description")
+    return entries
+
+
 def prompts(book):
+    library = designs(book)
     style = STYLES[book["style"]]
     require(book["direction"] in ("LTR", "RTL"), "Use LTR or RTL")
     require(book["title"].strip() and book["pages"], "Title and pages required")
@@ -40,6 +50,9 @@ def prompts(book):
         ids = page["cast"]
         require(page["scene"].strip(), f"Page {index} needs a scene")
         cast = {key: book["cast"][key] for key in ids}
+        anchors = page.get("designs", [])
+        require(isinstance(anchors, list) and all(k in library for k in anchors),
+                f"Page {index} needs valid design IDs")
         lines = []
         for line in page["lines"]:
             who, kind, words = line["speaker"], line["kind"], line["text"]
@@ -58,6 +71,7 @@ def prompts(book):
             f"One complete portrait comic page. {book['direction']}. Language {book['language']}.",
             style, book.get("art_notes", ""), book["continuity"],
             *[f"{k} — {v}" for k, v in cast.items()],
+            *[f"Visual reference: {library[k]}" for k in anchors],
             *[f"{k}: {page[k]}" for k in ("panel_count", "before", "after") if page.get(k)],
             page["scene"], "Render only the following lettering exactly, in order.",
             "Speech tails to speakers, dotted clouds to thinkers. Never print labels or panel numbers.",
@@ -77,8 +91,9 @@ def digest(text):
 def reference_ids(root, book):
     folder = root / "refs"
     result = {}
+    valid = book["cast"].keys() | designs(book).keys()
     for who, names in book.get("references", {}).items():
-        require(who in book["cast"] and isinstance(names, list), "Invalid cast reference list")
+        require(who in valid and isinstance(names, list), "Invalid cast or design reference list")
         hashes = []
         for name in names:
             path = folder / name
@@ -93,11 +108,16 @@ def reference_ids(root, book):
 
 
 def sheets(book):
+    library = designs(book)
     for who, description in book["cast"].items():
         print(f"## {who}\n", STYLES[book["style"]], book.get("art_notes", ""),
               description, "Character sheet on a plain field, no lettering. Match the supplied "
               "references. Front, three-quarter, profile and full-body views in one outfit. "
               "Repeat signature props. Show delight, suspicion and relief.", sep="\n")
+    for key, description in library.items():
+        print(f"## {key}", STYLES[book["style"]], book.get("art_notes", ""), description,
+              "Continuity study. Show an establishing view and two distinctive details. "
+              "Match materials, scale and palette. No text.", sep="\n")
 
 
 def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
@@ -134,7 +154,8 @@ def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
                              for line in overlay)
                 version = "styled-v1:" if styled else ""
                 record.append(digest(version + json.dumps(overlay, sort_keys=True) + font_id + fonts))
-            used = {k: references[k] for k in book["pages"][int(key)-1]["cast"] if k in references}
+            scene = book["pages"][int(key)-1]
+            used = {k: references[k] for k in scene["cast"] + scene.get("designs", []) if k in references}
             if used:
                 if not overlay:
                     record.append(None)
@@ -245,7 +266,7 @@ def main():
     parser.add_argument("--dpi", type=int, default=300, help="Warn below this effective print resolution")
     parser.add_argument("--bleed", type=float, default=0, help="Bleed per edge in mm. Adds a full-bleed PDF to proof and export")
     parser.add_argument("--safe", type=float, default=5, help="Keep lettering this many mm inside trim in print checks")
-    parser.add_argument("--character", help="Limit compare to one cast ID")
+    parser.add_argument("--character", help="Limit compare to one cast or design ID")
     a = parser.parse_args()
     try:
         if a.command == "example":
