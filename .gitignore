@@ -57,3 +57,4 @@
 !docs/family/draw.py
 !docs/rebuild.py
 !tests/test_examples.py
+!/.gitattributes

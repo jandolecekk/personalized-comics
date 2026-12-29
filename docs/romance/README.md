@@ -30,3 +30,5 @@ Open the proofs before recording page approvals. Dialogue and tails live in the 
 - Ran script, sheets, lint and plan. The only story warning identified the intentionally silent sunny panel. Reviewed both proof sizes, adjusted the umbrella and balloon tails, then reviewed the second proofs before approval.
 - Exported digital and A5 PDFs and built a mobile HTML copy. Extracted the PDF text and checked all three lines verbatim after normalizing line breaks and spaces. A5 preflight measured 357 ppi and warned about unembedded Helvetica. No physical print or phone test.
 - Saved a revision, moved the last balloon tail and proofed page two alone. Only page two required fresh review. Restoring to a separate project recovered the original manifest byte for byte and both approvals.
+
+The published script now marks the silent beat explicitly with `silent_panels` for RC3.

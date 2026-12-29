@@ -39,3 +39,5 @@ for page in 1 2 3 4 5 6 7 8; do
 done
 comic_example export "$project" --size A5
 ```
+
+The published script now marks the silent beat explicitly with `silent_panels` for RC3.

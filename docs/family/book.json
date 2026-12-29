@@ -192,6 +192,7 @@
       "after": {
         "ship": "three beds"
       },
+      "silent_panels": [1],
       "lines": []
     },
     {

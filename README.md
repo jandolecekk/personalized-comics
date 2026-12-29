@@ -4,9 +4,36 @@
 
 **Give your assistant one detail that makes someone unmistakable.** Turn it into a gift comic, direct the story in conversation, and take home a digital PDF and a print edition.
 
-[Install](#install) · [Compare 12 styles](#one-scene-twelve-styles) · [Read a finished page](#the-keeper) · [Try the demo](#try-a-complete-book-without-generating-images)
+[Install](#install) · [Compare 12 styles](#one-scene-twelve-styles) · [Read three comics](#three-briefs-fourteen-pages) · [Try the demo](#try-a-complete-book-without-generating-images)
 
-> My aunt labels absolutely everything. Make her a lighthouse keeper. Give her a rival who can fly. Three panels, one dry punchline. Show me the page.
+## Three briefs, fourteen pages
+
+<table>
+<tr>
+<td width="35%" align="center"><a href="docs/birthday/digital.pdf"><img src="docs/birthday/process.gif" width="300" alt="A fictional portrait becomes a clean illustration, then a lettered birthday comic" /></a></td>
+<td>
+
+**[Some Assembly Required · 4 pages](docs/birthday/digital.pdf)**
+
+“Dad turns sixty. He fishes, fixes everything and never reads the instructions.”
+
+See the [synthetic portrait](docs/birthday/portrait.png) and the [production notes](docs/birthday/README.md). The animation shows the real reference, first drawing and two PDF pages. This edition is for screens.
+
+**[A Perfectly Good Box · 8 pages](docs/family/digital.pdf)**
+
+“Our family never throws away a cardboard box. A space adventure please!” [How the artwork was built](docs/family/README.md)
+
+**[Fair Weather · 2 pages](docs/romance/digital.pdf)**
+
+Three lines of locked dialogue, two birds and one suspiciously dry seat. [Read the adaptation notes](docs/romance/README.md)
+
+</td>
+</tr>
+</table>
+
+[![A family of cats turns a room full of cardboard into a spaceship](docs/family/preview.png)](docs/family/digital.pdf)
+
+All characters and stories are fictional. The birthday story used native image generation. The other two use original vector drawings. [Rebuild any of the examples](#rebuild-an-example) without generating new art.
 
 ## Install
 
@@ -171,7 +198,19 @@ Each export writes a new numbered folder under `exports/`. Digital PDFs fit the 
 
 For a [scrolling offline edition](docs/mobile.md), run `python3 skills/personalized-comics/scripts/run.py mobile "$book/exports/1/digital.pdf" --title "The Keeper"` with your own title and version. The HTML embeds raster pages and needs no server.
 
+### Rebuild an example
+
+From a clone, ask the assistant to rebuild `birthday`, `family` or `romance` in a fresh private folder. The sample helper extracts clean artwork from the illustrated PDFs and makes new proofs with editable dialogue. The three books live in the repository to keep the skill download small.
+
+```sh
+uv run --script docs/rebuild.py birthday "$HOME/Comics/assembly"
+```
+
 ## Dialogue and continuity
+
+Try “Show me Dad on every page, then change only his last line.” The assistant can assemble a [private comparison PDF](skills/personalized-comics/references/cast.md#compare-before-commissioning-another-image) from references and clean artwork. It can also track recurring locations, costumes and props. Keep this PDF private. It contains reference images.
+
+Choose from [six balloon shapes, three sound effect treatments and several typefaces](skills/personalized-comics/references/lettering.md). Automatic font selection can cover Czech on a machine with a suitable font. The assistant can mark faces and props so the checker warns about overlapping boxes. Face placement and the final visual review need human or assistant judgment.
 
 The [story checker](skills/personalized-comics/references/continuity.md) flags potential crowding, out-of-order lines and conflicting recorded prop states. It reads the script, so still inspect the pictures. For instance, a cup recorded as broken on page two and intact on page five needs a repair scene or a correction.
 

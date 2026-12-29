@@ -43,3 +43,25 @@ Read the [catalog](styles.json). Pick a base that supports the story. For a supp
 | pastel | Lead the eye between small islands of light and save the brightest one for the reveal. |
 
 Use the same scene, cast, crop and action for requested comparisons. Show existing gallery samples first. Generate personalized alternatives only when useful within the agreed budget.
+
+## Compare before commissioning another image
+
+For recurring locations, outfits or props, keep a book-level design library. Give each design a distinct ID outside the cast. Use only visible details. A reference image is optional.
+
+```json
+{
+  "designs": {
+    "dock": "Raised pine boards, three mooring posts, sun on the right.",
+    "boat": "Small folded paper boat with a slightly crooked bow."
+  },
+  "references": {"boat": ["paper-boat.png"]}
+}
+```
+
+Set `"designs": ["dock", "boat"]` on each relevant page. Include the character IDs separately in `cast`. Text goes into the page prompt. Attach images yourself. A change to a mapped image or description reopens the relevant pages for review.
+
+Run `sheets PROJECT` to prepare optional character and detail prompts. Combine related prompts for a group sheet when helpful. Keep the primary photo and approved sheet linked to the same ID. Do not spend image credits just to fill the library.
+
+Run `compare PROJECT` before a batch when references exist, then after each batch. Use `compare PROJECT --character boat` for one character or design. Inspect the resulting private PDF under proofs/. References appear in cast order, then design order, followed by clean pages in reading order. Blanks identify missing art. Compare shape, relative height, handedness, expressions, light direction and prop state. Recheck the full page at reading size and note any intentional changes. This tool arranges images for visual inspection. It does not recognize faces or assign likeness scores.
+
+These PDFs contain copies of reference images. Never include them in a recipient's export. Remove them alongside old proofs, snapshots and original references during privacy cleanup.

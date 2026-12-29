@@ -24,6 +24,7 @@
       "scene": "1. Silent flashback in warm colors. Yesterday in full sunshine Sol shaded the very same empty spot. 2. In the present rain, Pip and Sol squeeze under the umbrella together.",
       "panel_count": 2,
       "cast": ["pip", "sol"],
+      "silent_panels": [1],
       "before": {"umbrella": "over the empty perch"},
       "after": {"umbrella": "over both birds"},
       "lines": [
