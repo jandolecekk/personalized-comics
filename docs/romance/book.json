@@ -1,0 +1,34 @@
+{
+  "title": "Fair Weather",
+  "language": "English",
+  "style": "paper-cut",
+  "direction": "LTR",
+  "art_notes": "Flat geometric shapes, twilight teal foliage, warm ivory gutters. Use two stacked landscape panels on each page.",
+  "cast": {
+    "pip": "Small golden songbird with coral cheeks and a leaf-green scarf. Faces right.",
+    "sol": "Plump midnight-blue puffin with a large orange beak, white bib and shy blush. Faces left."
+  },
+  "continuity": "Pip arrives from the left. Sol has kept the spot on the left of the branch dry with a scarlet umbrella.",
+  "pages": [
+    {
+      "scene": "1. Rain. Pip flies in and spots Sol perched outside the umbrella sheltering a vacant spot on a branch. 2. A closer shot of a dripping Sol making a very reasonable excuse.",
+      "panel_count": 2,
+      "cast": ["pip", "sol"],
+      "after": {"umbrella": "over the empty perch"},
+      "lines": [
+        {"panel": 1, "speaker": "pip", "kind": "speech", "text": "You saved my seat.", "box": [0.058, 0.051, 0.361, 0.075], "tail": [0.279, 0.219]},
+        {"panel": 2, "speaker": "sol", "kind": "speech", "text": "It was raining.", "box": [0.21, 0.582, 0.31, 0.075], "tail": [0.523, 0.733]}
+      ]
+    },
+    {
+      "scene": "1. Silent flashback in warm colors. Yesterday in full sunshine Sol shaded the very same empty spot. 2. In the present rain, Pip and Sol squeeze under the umbrella together.",
+      "panel_count": 2,
+      "cast": ["pip", "sol"],
+      "before": {"umbrella": "over the empty perch"},
+      "after": {"umbrella": "over both birds"},
+      "lines": [
+        {"panel": 2, "speaker": "pip", "kind": "speech", "text": "You saved it yesterday, too.", "box": [0.052, 0.548, 0.258, 0.106], "tail": [0.434, 0.695]}
+      ]
+    }
+  ]
+}
