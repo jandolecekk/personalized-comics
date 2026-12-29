@@ -74,7 +74,7 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def run(root, command, page, size, margin, dpi):
+def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
     from PIL import Image
     book = json.loads((root / "book.json").read_text(encoding="utf8"))
     pages = {f"{i:03}": text for i, text in enumerate(prompts(book), 1)}
@@ -115,13 +115,17 @@ def run(root, command, page, size, margin, dpi):
         write(ledger, approved)
     if command == "export":
         require(not pending, "Missing or unreviewed pages: " + ", ".join(pending))
-        export(root, paths, size, margin, dpi, overlays)
+        export(root, paths, size, margin, dpi, overlays, bleed=bleed, safe=safe)
     if command == "proof":
         require(all(p.exists() for p in paths), "Proof needs art for every page")
-        export(root, paths, size, margin, dpi, overlays, proof=True)
+        export(root, paths, size, margin, dpi, overlays, proof=True, bleed=bleed, safe=safe)
+    if command == "preflight":
+        from printprep import preflight
+        require(all(p.exists() for p in paths), "Preflight needs art for every page")
+        preflight(root, paths, overlays, SIZES[size], margin, bleed, safe, dpi)
 
 
-def export(root, paths, size, margin, dpi, overlays, proof=False):
+def export(root, paths, size, margin, dpi, overlays, proof=False, bleed=0, safe=5):
     from lettering import draw
     from PIL import Image
     from reportlab.pdfgen.canvas import Canvas
@@ -130,6 +134,9 @@ def export(root, paths, size, margin, dpi, overlays, proof=False):
     width, height = (x * mm for x in SIZES[size])
     pad = margin * mm
     require(0 <= pad < min(width, height)/2 and dpi > 0, "Invalid margin or resolution target")
+    if bleed:
+        from printprep import preflight, write_bleed
+        checked = preflight(root, paths, overlays, SIZES[size], margin, bleed, safe, dpi)
     dest = root / ("proofs" if proof else "exports")
     dest.mkdir(exist_ok=True)
     version = 1
@@ -160,6 +167,8 @@ def export(root, paths, size, margin, dpi, overlays, proof=False):
             doc.showPage()
         doc.save()
         require(len(PdfReader(path).pages) == len(paths), "PDF page count mismatch")
+    if bleed:
+        write_bleed(dest / (size + "-bleed.pdf"), root, paths, overlays, checked)
 
 
 def notes(path):
@@ -179,7 +188,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["script", "proof", "lint", "status", "example", "init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["script", "proof", "lint", "status", "example", "init", "plan", "approve", "preflight", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -188,6 +197,8 @@ def main():
     parser.add_argument("--size", choices=SIZES, default="A4")
     parser.add_argument("--margin", type=float, default=10, help="Print margin in mm")
     parser.add_argument("--dpi", type=int, default=300, help="Warn below this effective print resolution")
+    parser.add_argument("--bleed", type=float, default=0, help="Bleed per edge in mm. Adds a full-bleed PDF to proof and export")
+    parser.add_argument("--safe", type=float, default=5, help="Keep lettering this many mm inside trim in print checks")
     a = parser.parse_args()
     try:
         if a.command == "example":
@@ -214,7 +225,7 @@ def main():
         elif a.command == "notes":
             notes(a.path)
         else:
-            run(a.path, a.command, a.page, a.size, a.margin, a.dpi)
+            run(a.path, a.command, a.page, a.size, a.margin, a.dpi, a.bleed, a.safe)
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as error:
         parser.error(str(error))
 
