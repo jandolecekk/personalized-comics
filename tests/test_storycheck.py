@@ -61,6 +61,35 @@ class StoryCheck(unittest.TestCase):
         self.assertWarns(check({"before": ["cup"], "panel_count": 0, "lines": [line("two")]}),
                          "'before'", "'panel_count'", "needs a panel number")
 
+    def test_silence_survives_revisions(self):
+        page = dict(panel_count=3, silent_panels=[2], lines=[line(1), line(3)])
+        self.assertEqual(check(page), [])
+        page["lines"].insert(1, line(2, "SPLASH", "sfx"))
+        self.assertWarns(check(page), "panel 2 is marked silent but contains lettering")
+        for value in (True, "2", [0], [False], [4], [[]]):
+            self.assertWarns(check(dict(page, silent_panels=value)), "'silent_panels'")
+
+    def test_layout_across_panels_and_protected_details(self):
+        page = dict(protected=[[.55, .4, .1, .1]],
+                    lines=[line(1), dict(line(1), box=[.1, .3, .4, .25]),
+                           dict(line(2), box=[.45, .35, .3, .2])])
+        original = copy.deepcopy(page)
+        self.assertWarns(check({}, page), "Page 2: line 3 overlaps protected region 1",
+                         "Page 2: line 3 overlaps line 2")
+        self.assertEqual(page, original)
+
+    def test_layout_touching_edges_and_different_pages(self):
+        page = dict(protected=[[.1, .1, .2, .2]],
+                    lines=[dict(line(1), box=[.3, .1, .2, .2]),
+                           dict(line(1), box=[.3, .3, .2, .2])])
+        self.assertEqual(check(page, page), [])
+
+    def test_invalid_layout(self):
+        for region in (None, {}, [1], [0, 0, True, 1], [.9, .2, .2, .3], [0, 0, 0, 1]):
+            self.assertWarns(check(dict(protected=[region], lines=[dict(line(1), box=region)])),
+                             "protected region 1 needs", "line 1 needs")
+        self.assertWarns(check({"protected": "face"}), "'protected'")
+
 
 if __name__ == "__main__":
     unittest.main()
