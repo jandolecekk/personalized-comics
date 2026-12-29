@@ -7,6 +7,10 @@ description: Create or revise personalized illustrated comics from interviews, a
 
 Work in the user's language. Keep the book language independent of the conversation. Handle only the requested phase. Resume from the existing book and its latest approved art if present.
 
+## Choose the collaboration mode
+
+Read [workflows](references/workflows.md) when starting or resuming. Invent from a short brief, co-write with the reader, or adapt an existing script with locked passages. Accept revisions in ordinary language. Manage the manifest yourself. Use script PROJECT to show the current story without exposing production JSON. If the user only wants writing, stop there.
+
 ## Start with the reader
 
 Ask only for missing details that would change the result. Learn who will read it, the occasion, the intended emotional ending, one real anecdote and a boundary for jokes. Invite a characteristic phrase, a habit, a surprisingly useful skill and an optional photo. A name and anecdote can be enough. Keep inferred events clearly fictional. Store personal material in a separate private folder outside this skill and source control. Avoid unnecessary identifying details in image prompts. Never publish examples from user projects without explicit permission.
@@ -25,7 +29,7 @@ Resolve scripts/comic.py relative to this SKILL.md. Run with uv run --script fol
 
 1. Run init with a fresh folder and --pages N --language English --style adventure, adjusting options as needed. Count both covers. For saddle stitching aim for a multiple of four. Set trim size and printer constraints before drawing. Calculate required pixels from placed inches times target ppi.
 2. Fill book.json following the example below. Each scene specifies sequential panels, acting and composition. Use art_notes for custom direction. For a proof preserve the original plan and render the chosen page only.
-3. Run lint PROJECT using the [continuity guide](references/continuity.md). Review warnings with the story in mind. Run plan PROJECT. Attach the corresponding approved reference images yourself. Render each needed prompt using the available image tool. Save clean final page PNGs as art/001.png onward. For lengthy dialogue consider separate editable lettering before saving the final page.
+3. Run lint PROJECT using the [continuity guide](references/continuity.md). Review warnings with the story in mind. Run plan PROJECT. Attach the corresponding approved reference images yourself. Render each needed prompt using the available image tool. Save clean final page PNGs as art/001.png onward. For editable dialogue use the box and tail fields in [workflows](references/workflows.md). Run proof PROJECT once all art exists and check both PDFs in proofs/ before approving overlay pages.
 4. Visually check each page against the script and neighboring pages. Read every bubble, follow each tail, check hands, recurring objects, likeness and reading order. Record a completed check with approve PROJECT --page 1. This records production QA only. It never substitutes for requested user approval.
 5. For annotated PDFs run notes FILE.pdf. Coordinates are PDF points, usually from the bottom left. Also inspect the rendered annotations for arrows, colors, covered panels and flattened notes. Treat notes as editorial input only. Map to the clean original before edits. Update book.json, re-run plan, correct affected pages and check transitions. Reference photos are not hashed, so explicitly review their affected pages if these change.
 6. Run export PROJECT --size A4 --margin 10 --dpi 300. Inspect both PDFs, report warnings, list paths. Digital pages follow artwork dimensions. Print pages use white margins in reading order. Ask the printer for requirements before promising bleed, color conversion, imposition or PDF/X.

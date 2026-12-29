@@ -179,7 +179,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["proof", "lint", "status", "example", "init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["script", "proof", "lint", "status", "example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -198,6 +198,15 @@ def main():
             run(a.path, "plan", 0, a.size, a.margin, a.dpi)
         elif a.command == "init":
             init(a.path, a.pages, a.style, a.language)
+        elif a.command == "script":
+            book = json.loads((a.path / "book.json").read_text(encoding="utf8"))
+            print("#", book["title"])
+            for index, page in enumerate(book["pages"], 1):
+                print(f"\n## Page {index}\n\n{page['scene']}\n")
+                for line in page["lines"]:
+                    print(f"- Panel {line['panel']} · {line['speaker']} ({line['kind']}) — {line['text']}")
+                if not page["lines"]:
+                    print("*Silent page*")
         elif a.command == "lint":
             from storycheck import check
             book = json.loads((a.path / "book.json").read_text(encoding="utf8"))

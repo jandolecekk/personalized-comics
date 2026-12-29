@@ -35,6 +35,12 @@ class Production(unittest.TestCase):
         return subprocess.check_output(
             [sys.executable, SKILL / "scripts/comic.py", *args], text=True)
 
+    def test_script(self):
+        story = self.cli("script", self.root)
+        self.assertIn("keeper (speech) — Pencil next time.", story)
+        self.assertIn("*Silent page*", story)
+        self.assertLess(story.index("Pencil"), story.index("Page 2"))
+
     def test_states(self):
         self.book["pages"][0]["after"] = {"label": "gone"}
         self.book["pages"][1]["before"] = {"label": "attached"}
