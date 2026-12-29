@@ -23,6 +23,13 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2 if fail else 0, result.stderr)
         return result.stdout.strip()
 
+    @unittest.skipIf(sys.platform == "win32", "Colon is reserved on Windows")
+    def test_unrestorable_filename(self):
+        (self.root / "refs").mkdir()
+        (self.root / "refs/photo 10:30.png").touch()
+        self.run_cli("save", fail=True)
+        self.assertEqual(self.run_cli("list"), "")
+
     def test_roundtrip(self):
         self.assertEqual(self.run_cli("list"), "")
         for name in ("art/001.png", "profiles/keeper.json", "refs/cast/front.png", "exports/1/digital.pdf"):

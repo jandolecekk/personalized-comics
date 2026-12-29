@@ -177,33 +177,37 @@ def export(root, paths, size, margin, dpi, overlays, proof=False, bleed=0, safe=
     version = 1
     while (dest / str(version)).exists():
         version += 1
-    dest = dest / str(version)
-    dest.mkdir()
-    print("Writing", dest)
-    for name in (size, "digital"):
-        path = dest / (name + ".pdf")
-        doc = Canvas(str(path), pagesize=(width, height))
-        for art, lines in zip(paths, overlays):
-            with Image.open(art) as im:
-                w, h = im.size
-            scale = min((width-2*pad)/w, (height-2*pad)/h)
-            if name == "digital":
-                scale = 540/w
-                x, y = 0, 0
-                doc.setPageSize((540, h*scale))
-            else:
-                x, y = (width-w*scale)/2, (height-h*scale)/2
-                print(art.name, round(72/scale), "ppi", "LOW" if 72/scale < dpi else "OK")
-            doc.drawImage(str(art), x, y, w*scale, h*scale, mask="auto")
-            try:
-                draw(doc, root, lines, x, y, w*scale, h*scale)
-            except ValueError as exc:
-                raise ValueError(f"{art.name}: {exc}") from exc
-            doc.showPage()
-        doc.save()
-        require(len(PdfReader(path).pages) == len(paths), "PDF page count mismatch")
-    if bleed:
-        write_bleed(dest / (size + "-bleed.pdf"), root, paths, overlays, checked)
+    import tempfile
+    final = dest / str(version)
+    with tempfile.TemporaryDirectory(dir=dest, ignore_cleanup_errors=True) as stage:
+        dest = Path(stage) / "output"
+        dest.mkdir()
+        for name in (size, "digital"):
+            path = dest / (name + ".pdf")
+            doc = Canvas(str(path), pagesize=(width, height))
+            for art, lines in zip(paths, overlays):
+                with Image.open(art) as im:
+                    w, h = im.size
+                scale = min((width-2*pad)/w, (height-2*pad)/h)
+                if name == "digital":
+                    scale = 540/w
+                    x, y = 0, 0
+                    doc.setPageSize((540, h*scale))
+                else:
+                    x, y = (width-w*scale)/2, (height-h*scale)/2
+                    print(art.name, round(72/scale), "ppi", "LOW" if 72/scale < dpi else "OK")
+                doc.drawImage(str(art), x, y, w*scale, h*scale, mask="auto")
+                try:
+                    draw(doc, root, lines, x, y, w*scale, h*scale)
+                except ValueError as exc:
+                    raise ValueError(f"{art.name}: {exc}") from exc
+                doc.showPage()
+            doc.save()
+            require(len(PdfReader(path).pages) == len(paths), "PDF page count mismatch")
+        if bleed:
+            write_bleed(dest / (size + "-bleed.pdf"), root, paths, overlays, checked)
+        dest.rename(final)
+    print("Writing", final)
 
 
 def notes(path):

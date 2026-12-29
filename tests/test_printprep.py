@@ -33,6 +33,18 @@ class Print(unittest.TestCase):
         for i in (1, 2):
             self.art(i)
 
+    def test_companion_edition_overflow(self):
+        self.line["text"] = "Dawn. " * 8
+        self.save()
+        with self.assertRaisesRegex(ValueError, "preflight failed"):
+            with redirect_stdout(StringIO()):
+                comic.run(self.root, "proof", 0, "A4", 95, 300, bleed=3)
+        self.assertFalse((self.root / "proofs").exists())
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            with redirect_stdout(StringIO()):
+                comic.run(self.root, "proof", 0, "A4", 95, 300)
+        self.assertEqual(list((self.root / "proofs").iterdir()), [])
+
     def save(self):
         comic.write(self.root / "book.json", self.book)
 

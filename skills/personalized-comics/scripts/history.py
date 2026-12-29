@@ -56,8 +56,19 @@ def transfer(source, output=None):
     return digest.hexdigest()
 
 
+def checked_parts(name):
+    parts = name.split("/")
+    if (any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts)
+            or not (name in FILES or (len(parts) > 1 and parts[0] in TREES))):
+        raise ValueError(f"Unsafe path in revision: {name}")
+    return parts
+
+
 def save(root, label):
     directory(root)
+    paths = list(sources(root))
+    for path in paths:
+        checked_parts(path.relative_to(root).as_posix())
     history = root / ".history"
     objects = history / "objects"
     for folder in (history, objects):
@@ -67,7 +78,7 @@ def save(root, label):
     files = {}
     with tempfile.TemporaryDirectory(dir=history) as stage:
         temp = Path(stage) / "pending"
-        for path in sources(root):
+        for path in paths:
             with temp.open("wb") as stream:
                 key = transfer(path, stream)
             blob = objects / key
@@ -101,10 +112,8 @@ def restore(root, revision):
         for folder in ("art", "refs", "prompts"):
             (dest / folder).mkdir()
         for name, key in files.items():
-            parts = name.split("/")
-            if (any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts)
-                    or not (name in FILES or (len(parts) > 1 and parts[0] in TREES))
-                    or not re.fullmatch("[0-9a-f]{64}", key)):
+            parts = checked_parts(name)
+            if not re.fullmatch("[0-9a-f]{64}", key):
                 raise ValueError("Unsafe path or object ID in revision")
             path = dest.joinpath(*parts)
             path.parent.mkdir(parents=True, exist_ok=True)

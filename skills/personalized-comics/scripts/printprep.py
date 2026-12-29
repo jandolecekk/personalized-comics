@@ -90,10 +90,15 @@ def inspect(root, paths, overlays, trim, margin=10, bleed=0, safe=5, dpi=300):
         if clear:
             found.append(("WARN", "transparent pixels will print over white"))
         found += lettering_problems(lines, place, safe)
-        try:
-            draw(Canvas(BytesIO(), pagesize=place["page"]), root, lines, *place["art"])
-        except ValueError as exc:
-            found.append(("FAIL", str(exc)))
+        editions = {"white margin": layout(trim, pixels, margin)["art"],
+                    "digital": (0, 0, 540, pixels[1]*540/pixels[0])}
+        if bleed:
+            editions["bleed"] = place["art"]
+        for edition, bounds in editions.items():
+            try:
+                draw(Canvas(BytesIO()), root, lines, *bounds)
+            except ValueError as exc:
+                found.append(("FAIL", f"{edition}: {exc}"))
         if lines and not (root / "font.ttf").exists():
             found.append(("WARN", "lettering uses Helvetica, which is not embedded. Add font.ttf"))
         pages.append(dict(place, name=path.name, pixels=pixels, findings=found))
