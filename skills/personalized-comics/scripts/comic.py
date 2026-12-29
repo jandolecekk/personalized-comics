@@ -47,6 +47,12 @@ def prompts(book):
             require(who in cast or (who == "-" and kind in ("caption", "sfx")),
                     f"Page {index} has an unlisted speaker {who}")
             require(words.strip(), "Empty lettering")
+            if "box" in line:
+                from lettering import validate
+                validate(line)
+                lines.append(f"Panel {line['panel']} | leave quiet background at {line['box']} "
+                             "(left, top, width, height as fractions from top left). No text or bubble there.")
+                continue
             lines.append(f"Panel {line['panel']} | {who} | {kind} | {words}")
         yield "\n".join([
             f"One complete portrait comic page. {book['direction']}. Language {book['language']}.",
@@ -70,7 +76,11 @@ def digest(text):
 
 def run(root, command, page, size, margin, dpi):
     from PIL import Image
-    pages = plan(root)
+    book = json.loads((root / "book.json").read_text(encoding="utf8"))
+    pages = {f"{i:03}": text for i, text in enumerate(prompts(book), 1)}
+    overlays = [[line for line in p["lines"] if "box" in line] for p in book["pages"]]
+    font = root / "font.ttf"
+    font_id = hashlib.sha256(font.read_bytes()).hexdigest() if font.exists() else ""
     ledger = root / "approved.json"
     approved = json.loads(ledger.read_text()) if ledger.exists() else {}
     if command == "approve":
@@ -87,11 +97,14 @@ def run(root, command, page, size, margin, dpi):
                 require(im.format == "PNG", f"Expected PNG for {key}")
                 im.load()
             record = [digest(text), hashlib.sha256(path.read_bytes()).hexdigest()]
+            overlay = overlays[int(key)-1]
+            if overlay:
+                record.append(digest(json.dumps(overlay, sort_keys=True) + font_id))
             if command == "approve" and int(key) == page:
                 approved[key] = record
             state = "approved" if approved.get(key) == record else "review"
             if state == "review" and key in approved:
-                causes = [label for label, old, new in zip(("prompt", "art"), approved[key], record) if old != new]
+                causes = [label for label, old, new in zip(("prompt", "art", "lettering"), approved[key]+[None], record+[None]) if old != new]
                 state += " (" + ", ".join(causes) + " changed)"
         if state != "approved":
             pending.append(key)
@@ -102,10 +115,14 @@ def run(root, command, page, size, margin, dpi):
         write(ledger, approved)
     if command == "export":
         require(not pending, "Missing or unreviewed pages: " + ", ".join(pending))
-        export(root, paths, size, margin, dpi)
+        export(root, paths, size, margin, dpi, overlays)
+    if command == "proof":
+        require(all(p.exists() for p in paths), "Proof needs art for every page")
+        export(root, paths, size, margin, dpi, overlays, proof=True)
 
 
-def export(root, paths, size, margin, dpi):
+def export(root, paths, size, margin, dpi, overlays, proof=False):
+    from lettering import draw
     from PIL import Image
     from reportlab.pdfgen.canvas import Canvas
     from reportlab.lib.units import mm
@@ -113,7 +130,7 @@ def export(root, paths, size, margin, dpi):
     width, height = (x * mm for x in SIZES[size])
     pad = margin * mm
     require(0 <= pad < min(width, height)/2 and dpi > 0, "Invalid margin or resolution target")
-    dest = root / "exports"
+    dest = root / ("proofs" if proof else "exports")
     dest.mkdir(exist_ok=True)
     version = 1
     while (dest / str(version)).exists():
@@ -124,7 +141,7 @@ def export(root, paths, size, margin, dpi):
     for name in (size, "digital"):
         path = dest / (name + ".pdf")
         doc = Canvas(str(path), pagesize=(width, height))
-        for art in paths:
+        for art, lines in zip(paths, overlays):
             with Image.open(art) as im:
                 w, h = im.size
             scale = min((width-2*pad)/w, (height-2*pad)/h)
@@ -136,6 +153,10 @@ def export(root, paths, size, margin, dpi):
                 x, y = (width-w*scale)/2, (height-h*scale)/2
                 print(art.name, round(72/scale), "ppi", "LOW" if 72/scale < dpi else "OK")
             doc.drawImage(str(art), x, y, w*scale, h*scale, mask="auto")
+            try:
+                draw(doc, root, lines, x, y, w*scale, h*scale)
+            except ValueError as exc:
+                raise ValueError(f"{art.name}: {exc}") from exc
             doc.showPage()
         doc.save()
         require(len(PdfReader(path).pages) == len(paths), "PDF page count mismatch")
@@ -158,7 +179,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["lint", "status", "example", "init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["proof", "lint", "status", "example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")

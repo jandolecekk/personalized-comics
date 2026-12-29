@@ -42,6 +42,38 @@ class Production(unittest.TestCase):
         self.assertIn("Page 2", self.cli("lint", self.root))
         self.assertIn("gone", comic.plan(self.root)["001"])
 
+    def test_edit_lettering(self):
+        line = self.book["pages"][0]["lines"][2]
+        line.update(box=[.1, .7, .4, .14], tail=[.2, .95])
+        comic.write(self.root / "book.json", self.book)
+        for i in [1, 2]:
+            Image.new("RGB", (300, 400), "white").save(self.root / f"art/{i:03}.png")
+        before = comic.plan(self.root)
+        self.assertNotIn(line["text"], before["001"])
+        self.call("proof")
+        self.assertIn(line["text"], PdfReader(self.root / "proofs/1/digital.pdf").pages[0].extract_text())
+        for i in [1, 2]:
+            self.call("approve", i)
+        line["text"] = "Permanent ink."
+        comic.write(self.root / "book.json", self.book)
+        self.assertEqual(before, comic.plan(self.root))
+        self.assertEqual(self.call("status").splitlines(), ["001 review (lettering changed)", "002 approved"])
+        with self.assertRaises(ValueError):
+            self.call("export")
+        self.call("approve", 1)
+        self.call("export")
+        for edition in ["A4", "digital"]:
+            pdf = PdfReader(self.root / f"exports/1/{edition}.pdf")
+            self.assertIn(line["text"], pdf.pages[0].extract_text())
+        line["text"] = "A" * 300
+        comic.write(self.root / "book.json", self.book)
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            self.call("proof")
+        line["box"][0] = .9
+        comic.write(self.root / "book.json", self.book)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            comic.plan(self.root)
+
     def test_catalog(self):
         output = self.cli("styles")
         for style in comic.STYLES:

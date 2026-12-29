@@ -2,7 +2,7 @@
 
 Run `python scripts/storycheck.py PROJECT/book.json` (path relative to the skill) after editing the script and before drawing. From Python, `storycheck.check(book)` returns a list of warnings. They are advice and never block export.
 
-Three page fields are optional. The image prompts ignore them, so also describe visible states in `scene`.
+Three page fields are optional. The page prompts include them. Describe how each change happens in `scene`.
 
 ```json
 {
