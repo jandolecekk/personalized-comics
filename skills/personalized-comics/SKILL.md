@@ -25,7 +25,9 @@ Choose one of [eight art directions](references/styles.json) or follow a supplie
 
 ## Produce and revise
 
-Resolve scripts/comic.py relative to this SKILL.md. Run with uv run --script followed by the script path, command and project path. Dependencies are declared inline. The CLI works locally and never calls an image generator.
+Run the tools yourself. Resolve paths from this SKILL.md, including when installed outside the project. Use `python3 scripts/run.py COMMAND PROJECT` or `uv run --script scripts/comic.py COMMAND PROJECT`. The launcher can fetch Python dependencies on first use. If the reader asks for a demo, run example with a fresh private directory, copy assets/lighthouse.png to its art/001.png, then proof, inspect, approve and export. The demo needs no image generation.
+
+For a new illustrated book check that the host provides image generation and file access. Use its built-in image tool directly for each planned page. Never require a second skill, a separate API key or another subscription. When a capability is missing, explain which deliverable is affected. For a style comparison show assets/gallery-1.png and assets/gallery-2.png on demand. Treat their lettering as gallery labels only and preserve the reader's own cast.
 
 1. Run init with a fresh folder and --pages N --language English --style adventure, adjusting options as needed. Count both covers. For saddle stitching aim for a multiple of four. Set trim size and printer constraints before drawing. Calculate required pixels from placed inches times target ppi.
 2. Fill book.json following the example below. Each scene specifies sequential panels, acting and composition. Use art_notes for custom direction. For a proof preserve the original plan and render the chosen page only.

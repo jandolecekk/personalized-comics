@@ -4,7 +4,7 @@ Turn a person's habits, favorite phrases and small adventures into a comic they 
 
 > Make a four-page gift comic about a fictional lighthouse keeper who labels everything. Use warm watercolor, write the dialogue in Spanish and end on a silent visual joke. Show me the storyboard before drawing.
 
-<img src="docs/lighthouse.png" width="460" alt="Mara labels a kettle and a gull's perch. The gull steals the label. Mara decides to try pencil." />
+<img src="skills/personalized-comics/assets/lighthouse.png" width="460" alt="Mara labels a kettle and a gull's perch. The gull steals the label. Mara decides to try pencil." />
 
 *The Keeper* is a fictional, AI-illustrated sample in the adventure style. Try its [one-page script](skills/personalized-comics/assets/lighthouse.json) below. New generations will vary.
 
@@ -90,7 +90,7 @@ demo="$HOME/Comics/demo"
 comic example "$demo"
 comic script "$demo"
 comic lint "$demo"
-cp docs/lighthouse.png "$demo/art/001.png"
+cp skills/personalized-comics/assets/lighthouse.png "$demo/art/001.png"
 comic proof "$demo"
 # Review proofs/1/digital.pdf and proofs/1/A4.pdf inside the demo directory
 comic approve "$demo" --page 1

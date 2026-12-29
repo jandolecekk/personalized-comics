@@ -16,4 +16,8 @@
 !tests/test_storycheck.py
 !skills/personalized-comics/scripts/lettering.py
 !skills/personalized-comics/references/workflows.md
-!docs/lighthouse.png
+!skills/personalized-comics/assets/lighthouse.png
+!skills/personalized-comics/assets/gallery-1.png
+!skills/personalized-comics/assets/gallery-2.png
+!skills/personalized-comics/scripts/run.py
+!docs/flight.svg
