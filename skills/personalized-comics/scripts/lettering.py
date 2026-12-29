@@ -172,7 +172,10 @@ def assign(root, lines):
             if not book:
                 if not path.exists():
                     raise ValueError("The book font needs font.ttf in the project")
-                pdfmetrics.registerFont(TTFont("BookFont", str(path)))
+                try:
+                    pdfmetrics.registerFont(TTFont("BookFont", str(path)))
+                except (TTFError, OSError) as exc:
+                    raise ValueError("Invalid font.ttf. Use a readable TrueType font.") from exc
                 book = "BookFont", hashlib.sha256(path.read_bytes()).hexdigest()
             if not covers("BookFont", text):
                 text = compose(text)
@@ -286,7 +289,22 @@ def body(doc, balloon, cx, cy, w, h):
 
 def pointer(doc, line, cx, cy, w, h, dx, dy):
     """Return tail shapes from inside the balloon to the tip at an offset of dx, dy."""
-    edge = 1/max(hypot(dx/(w/2), dy/(h/2)), 1e-9)
+    shape = line.get("balloon", "cloud" if line["kind"] == "thought" else "round")
+    if shape in ("round", "whisper", "box"):
+        # Intersect the ray with a rounded rectangle via its corner distance.
+        radius = 0 if shape == "box" else min(w, h)*.22
+        lo, hi = 0., 1.
+        for _ in range(20):
+            t = (lo+hi)/2
+            x = max(0, abs(dx)*t-w/2+radius)
+            y = max(0, abs(dy)*t-h/2+radius)
+            if hypot(x, y) <= radius:
+                lo = t
+            else:
+                hi = t
+        edge = hi
+    else:
+        edge = 1/max(hypot(dx/(w/2), dy/(h/2)), 1e-9)
     if edge >= .97:
         raise ValueError("Tail ends inside its balloon. Move the tail point outward.")
     if line["kind"] == "thought":

@@ -9,6 +9,18 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 
+def review_image(source):
+    image = ImageOps.exif_transpose(source)
+    if image.mode.startswith("I;16"):
+        image = image.convert("I").point(lambda value: value * (1/257)).convert("L")
+    if image.has_transparency_data:
+        layer = image.convert("RGBA")
+        image = Image.new("RGB", layer.size, "white")
+        image.paste(layer, mask=layer.getchannel("A"))
+    image.thumbnail((432, 550))
+    return image.convert("RGB")
+
+
 def compare(root, book, who=None):
     if who is not None and who not in book["cast"]:
         raise ValueError("Choose a character ID from the cast")
@@ -37,9 +49,7 @@ def compare(root, book, who=None):
             x, y = 22 + 232*(i % 4), 390 - 324*(i // 4)
             if path.is_file():
                 with Image.open(path) as source:
-                    image = ImageOps.exif_transpose(source)
-                    image.thumbnail((432, 550))
-                    doc.drawImage(ImageReader(image.convert("RGB")), x, y, 216, 275,
+                    doc.drawImage(ImageReader(review_image(source)), x, y, 216, 275,
                                   preserveAspectRatio=True)
             else:
                 label += " / missing art"

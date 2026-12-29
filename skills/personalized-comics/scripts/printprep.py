@@ -101,7 +101,7 @@ def inspect(root, paths, overlays, trim, margin=10, bleed=0, safe=5, dpi=300):
                 found.append(("FAIL", f"{edition}: {exc}"))
         if lines and not any(level == "FAIL" for level, _ in found):
             for name in sorted({name for name, checksum, _ in assign(root, lines) if not checksum}):
-                found.append(("WARN", f"lettering uses {name}, which is not embedded. Add font.ttf"))
+                found.append(("WARN", f"lettering uses {name}, which is not embedded. Supply font.ttf and select book"))
         pages.append(dict(place, name=path.name, pixels=pixels, findings=found))
     return pages
 

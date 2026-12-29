@@ -49,6 +49,11 @@ class Lettering(unittest.TestCase):
     def bundled_only(self):
         return mock.patch.object(lettering, "installed", lambda: {"verabd.ttf": VERA})
 
+    def test_hidden_tail_near_corner(self):
+        for shape in ("round", "box", "whisper"):
+            with self.assertRaisesRegex(ValueError, "inside its balloon"):
+                self.draw(self.line(balloon=shape, box=[.2,.2,.5,.2], tail=[.68,.38]))
+
     def test_plain_lines_keep_original_drawing(self):
         with mock.patch.object(lettering, "draw_balloon") as styled, self.bundled_only():
             data = self.draw(self.line(tail=[.3, .9]), self.line(kind="caption", text="Caf\u00e9"))

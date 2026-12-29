@@ -130,7 +130,10 @@ def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
                 fonts = font_signature(root, overlay)
                 if command in ("approve", "export") and (command == "export" or int(key) == page):
                     require(fonts != "unavailable", f"Check lettering fonts for page {key}")
-                record.append(digest(json.dumps(overlay, sort_keys=True) + font_id + fonts))
+                styled = any({"balloon", "tail_style", "sfx_style", "font"} & line.keys()
+                             for line in overlay)
+                version = "styled-v1:" if styled else ""
+                record.append(digest(version + json.dumps(overlay, sort_keys=True) + font_id + fonts))
             used = {k: references[k] for k in book["pages"][int(key)-1]["cast"] if k in references}
             if used:
                 if not overlay:

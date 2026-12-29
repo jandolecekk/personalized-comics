@@ -74,6 +74,24 @@ class Production(unittest.TestCase):
         full = PdfReader(self.cli("compare", self.root).strip())
         self.assertEqual(len(full.pages), 2)
 
+    def test_compare_pixels(self):
+        from compare import review_image
+        for mode, value, expected in (("I;16", 30000, 116), ("RGBA", (0, 0, 0, 0), 255)):
+            result = review_image(Image.new(mode, (5, 5), value))
+            self.assertEqual(result.getpixel((0, 0)), (expected,)*3)
+
+    def test_invalid_font(self):
+        self.book["pages"][0]["lines"][0]["box"] = [.1, .1, .6, .2]
+        comic.write(self.root / "book.json", self.book)
+        Image.new("RGB", (50, 50)).save(self.root / "art/001.png")
+        (self.root / "font.ttf").write_bytes(b"not a font")
+        self.assertIn("001 review", self.call("status"))
+        for cmd in ("approve", "export"):
+            with self.assertRaisesRegex(ValueError, "Check lettering fonts"):
+                self.call(cmd, 1)
+        with self.assertRaisesRegex(ValueError, "Invalid font.ttf"):
+            self.call("proof", 1)
+
     def test_reference_escape(self):
         self.book["references"] = {"keeper": ["../book.json"]}
         comic.write(self.root / "book.json", self.book)
