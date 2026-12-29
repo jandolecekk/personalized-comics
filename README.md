@@ -86,6 +86,8 @@ Each export writes a new numbered folder under `exports/`. Digital PDFs fit the 
 
 ## Revise without restarting
 
+Run `comic status "$book"` for a read-only check. It distinguishes missing art, new pages awaiting review, changed prompts and replaced illustrations.
+
 Run `comic notes "$book/review.pdf"` for one JSON record per embedded PDF annotation. Check flattened notes and drawings visually. Work from clean originals. Edit the manifest and rerun `plan`. Any changed prompt or PNG loses its approved status. If the only change is a reference photo, manually review the related pages. Keep earlier art in a separate version folder before replacing a page.
 
 ## Privacy and development

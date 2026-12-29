@@ -59,11 +59,11 @@ class Production(unittest.TestCase):
                 self.assertEqual(page.images[0].image.getpixel((1, 1))[0], i*100)
         self.book["cast"]["gull"] = "White gull"
         comic.write(self.root / "book.json", self.book)
-        self.assertEqual(self.call("plan").splitlines(), ["001 review", "002 approved"])
+        self.assertEqual(self.call("plan").splitlines(), ["001 review (prompt changed)", "002 approved"])
         with self.assertRaises(ValueError):
             self.call("export")
         Image.new("RGB", (20, 30)).save(self.root / "art/002.png")
-        self.assertIn("002 review", self.call("plan"))
+        self.assertIn("002 review (art changed)", self.cli("status", self.root))
 
     def test_styles_and_speaker(self):
         for style in comic.STYLES:

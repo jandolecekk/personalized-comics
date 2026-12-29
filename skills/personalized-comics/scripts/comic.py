@@ -89,6 +89,9 @@ def run(root, command, page, size, margin, dpi):
             if command == "approve" and int(key) == page:
                 approved[key] = record
             state = "approved" if approved.get(key) == record else "review"
+            if state == "review" and key in approved:
+                causes = [label for label, old, new in zip(("prompt", "art"), approved[key], record) if old != new]
+                state += " (" + ", ".join(causes) + " changed)"
         if state != "approved":
             pending.append(key)
         paths.append(path)
@@ -154,7 +157,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["example", "init", "plan", "approve", "export", "notes"])
+    parser.add_argument("command", choices=["status", "example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
