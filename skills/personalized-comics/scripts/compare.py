@@ -1,0 +1,57 @@
+"""Private visual continuity proof. Never include these pages in an export."""
+from io import BytesIO
+from pathlib import Path
+from tempfile import mkstemp
+import os
+
+from PIL import Image, ImageOps
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
+
+
+def compare(root, book, who=None):
+    if who is not None and who not in book["cast"]:
+        raise ValueError("Choose a character ID from the cast")
+    items = []
+    for index, key in enumerate(book["cast"], 1):
+        if who is None or who == key:
+            for n, filename in enumerate(book.get("references", {}).get(key, []), 1):
+                items.append((f"Cast {index} / ref {n}", root / "refs" / filename))
+    for number, page in enumerate(book["pages"], 1):
+        if who is None or who in page["cast"]:
+            items.append((f"Page {number}", root / "art" / f"{number:03}.png"))
+    if not items:
+        raise ValueError("No matching pages or references")
+    output = BytesIO()
+    doc = Canvas(output, pagesize=(960, 720))
+    doc.setTitle("Private continuity review")
+    for start in range(0, len(items), 8):
+        doc.setFillColorRGB(.08, .14, .22)
+        doc.rect(0, 0, 960, 720, stroke=0, fill=1)
+        doc.setFillColorRGB(1, .84, .45)
+        doc.setFont("Helvetica-Bold", 17)
+        doc.drawString(22, 684, "PRIVATE   /   Visual continuity review")
+        doc.setFont("Helvetica", 12)
+        doc.drawRightString(938, 684, "Check faces, scale, costume, props and screen direction")
+        for i, (label, path) in enumerate(items[start:start+8]):
+            x, y = 22 + 232*(i % 4), 390 - 324*(i // 4)
+            if path.is_file():
+                with Image.open(path) as source:
+                    image = ImageOps.exif_transpose(source)
+                    image.thumbnail((432, 550))
+                    doc.drawImage(ImageReader(image.convert("RGB")), x, y, 216, 275,
+                                  preserveAspectRatio=True)
+            else:
+                label += " / missing art"
+            doc.setFont("Helvetica-Bold", 13)
+            doc.drawString(x, y-20, label)
+        doc.showPage()
+    doc.save()
+    folder = root / "proofs"
+    folder.mkdir(exist_ok=True)
+    if folder.is_symlink():
+        raise ValueError("Use a local proofs directory")
+    fd, name = mkstemp(prefix="private-review-", suffix=".pdf", dir=folder)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(output.getvalue())
+    return Path(name)

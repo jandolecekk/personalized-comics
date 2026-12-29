@@ -37,3 +37,6 @@
 
 !LICENSE
 !skills/personalized-comics/LICENSE
+!skills/personalized-comics/scripts/compare.py
+!skills/personalized-comics/references/lettering.md
+!tests/test_lettering.py

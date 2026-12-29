@@ -126,7 +126,11 @@ def run(root, command, page, size, margin, dpi, bleed=0, safe=5):
             record = [digest(text), hashlib.sha256(path.read_bytes()).hexdigest()]
             overlay = overlays[int(key)-1]
             if overlay:
-                record.append(digest(json.dumps(overlay, sort_keys=True) + font_id))
+                from lettering import font_signature
+                fonts = font_signature(root, overlay)
+                if command in ("approve", "export") and (command == "export" or int(key) == page):
+                    require(fonts != "unavailable", f"Check lettering fonts for page {key}")
+                record.append(digest(json.dumps(overlay, sort_keys=True) + font_id + fonts))
             used = {k: references[k] for k in book["pages"][int(key)-1]["cast"] if k in references}
             if used:
                 if not overlay:
@@ -227,7 +231,7 @@ def main():
             print(key, description, sep=" — ")
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["sheets", "script", "proof", "lint", "status", "example", "init", "plan", "approve", "preflight", "export", "notes"])
+    parser.add_argument("command", choices=["compare", "sheets", "script", "proof", "lint", "status", "example", "init", "plan", "approve", "preflight", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")
     parser.add_argument("--pages", type=int, default=4)
     parser.add_argument("--style", choices=STYLES, default="adventure")
@@ -238,6 +242,7 @@ def main():
     parser.add_argument("--dpi", type=int, default=300, help="Warn below this effective print resolution")
     parser.add_argument("--bleed", type=float, default=0, help="Bleed per edge in mm. Adds a full-bleed PDF to proof and export")
     parser.add_argument("--safe", type=float, default=5, help="Keep lettering this many mm inside trim in print checks")
+    parser.add_argument("--character", help="Limit compare to one cast ID")
     a = parser.parse_args()
     try:
         if a.command == "example":
@@ -248,6 +253,11 @@ def main():
             run(a.path, "plan", 0, a.size, a.margin, a.dpi)
         elif a.command == "init":
             init(a.path, a.pages, a.style, a.language)
+        elif a.command == "compare":
+            from compare import compare
+            book = json.loads((a.path / "book.json").read_text(encoding="utf8"))
+            reference_ids(a.path, book)
+            print(compare(a.path, book, a.character))
         elif a.command == "sheets":
             sheets(json.loads((a.path / "book.json").read_text(encoding="utf8")))
         elif a.command == "script":

@@ -148,7 +148,10 @@ class Print(unittest.TestCase):
         self.assertNotIn("tail", self.call("preflight", bleed=3))
 
     def test_other_findings(self):
-        self.assertIn("Helvetica, which is not embedded", self.call("preflight", bleed=3))
+        self.assertIn("Helvetica-Bold, which is not embedded", self.call("preflight", bleed=3))
+        self.line["font"] = "vera"
+        self.save()
+        self.assertNotIn("not embedded", self.call("preflight", bleed=3))
         self.art(1, color=(0, 0, 0, 90), mode="RGBA")
         self.assertIn("transparent pixels", self.call("preflight", bleed=3))
         self.art(1, color=(0, 0, 0, 255), mode="RGBA")

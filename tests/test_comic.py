@@ -55,6 +55,25 @@ class Production(unittest.TestCase):
         comic.write(self.root / "book.json", self.book)
         self.assertIn("references changed", self.call("status"))
 
+    def test_private_review(self):
+        self.book["references"] = {"keeper": ["secret.png"]}
+        self.book["pages"] += self.book["pages"] * 4
+        comic.write(self.root / "book.json", self.book)
+        Image.new("RGB", (20, 30)).save(self.root / "refs/secret.png")
+        Image.new("RGB", (40, 50)).save(self.root / "art/001.png")
+        result = Path(self.cli("compare", self.root, "--character", "keeper").strip())
+        self.assertEqual(result.parent, self.root / "proofs")
+        self.assertFalse((self.root / "exports").exists())
+        pdf = PdfReader(result)
+        self.assertEqual(len(pdf.pages), 1)
+        words = pdf.pages[0].extract_text()
+        self.assertNotIn("secret", words)
+        self.assertNotIn("Page 2", words)
+        self.assertIn("Page 3 / missing art", words)
+        self.assertEqual(len(pdf.pages[0].images), 2)
+        full = PdfReader(self.cli("compare", self.root).strip())
+        self.assertEqual(len(full.pages), 2)
+
     def test_reference_escape(self):
         self.book["references"] = {"keeper": ["../book.json"]}
         comic.write(self.root / "book.json", self.book)

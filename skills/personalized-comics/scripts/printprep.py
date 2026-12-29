@@ -10,7 +10,7 @@ from pypdf import PdfReader
 from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
 
-from lettering import draw, validate
+from lettering import assign, draw, validate
 
 MAX_CROP = .02  # Largest share of the art's width or height lost beyond the bleed edge.
 STROKE = .65  # Half the bubble outline drawn by lettering.py, in points.
@@ -99,8 +99,9 @@ def inspect(root, paths, overlays, trim, margin=10, bleed=0, safe=5, dpi=300):
                 draw(Canvas(BytesIO()), root, lines, *bounds)
             except ValueError as exc:
                 found.append(("FAIL", f"{edition}: {exc}"))
-        if lines and not (root / "font.ttf").exists():
-            found.append(("WARN", "lettering uses Helvetica, which is not embedded. Add font.ttf"))
+        if lines and not any(level == "FAIL" for level, _ in found):
+            for name in sorted({name for name, checksum, _ in assign(root, lines) if not checksum}):
+                found.append(("WARN", f"lettering uses {name}, which is not embedded. Add font.ttf"))
         pages.append(dict(place, name=path.name, pixels=pixels, findings=found))
     return pages
 
