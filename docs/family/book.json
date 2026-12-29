@@ -1,0 +1,274 @@
+{
+  "title": "A Perfectly Good Box",
+  "language": "English",
+  "style": "retro-space",
+  "direction": "LTR",
+  "continuity": "Single splash pages. Navy ink, flat shapes and dotted shading. A red heart marks the little shoebox. The cats travel to the right.",
+  "cast": {
+    "mum": "Cream cat, round glasses, red hairband.",
+    "pip": "Small orange tabby, three russet forehead stripes.",
+    "moon": "Three mint kittens, each with a gold-tipped antenna."
+  },
+  "pages": [
+    {
+      "scene": "Mum and Pip nearly buried in a room full of saved cartons. A tiny shoebox with a painted heart sits in front. A ringed planet glows in the window.",
+      "cast": [
+        "mum",
+        "pip"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "loose cartons"
+      },
+      "after": {
+        "ship": "loose cartons"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "mum",
+          "text": "Pip. We need more space.",
+          "kind": "speech",
+          "box": [
+            0.18,
+            0.063,
+            0.64,
+            0.097
+          ],
+          "tail": [
+            0.31,
+            0.376
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "The cats launch toward the upper right in a rocket made of three cartons. Pip sits above Mum.",
+      "cast": [
+        "mum",
+        "pip"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "loose cartons"
+      },
+      "after": {
+        "ship": "three cartons"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "-",
+          "text": "So I found some.",
+          "kind": "caption",
+          "box": [
+            0.12,
+            0.08,
+            0.76,
+            0.082
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "The rocket approaches a moon. Three mint kittens squashed in one carton call out.",
+      "cast": [
+        "mum",
+        "pip",
+        "moon"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "three cartons"
+      },
+      "after": {
+        "ship": "three cartons"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "moon",
+          "text": "No vacancies!",
+          "kind": "speech",
+          "box": [
+            0.52,
+            0.32,
+            0.4,
+            0.092
+          ],
+          "tail": [
+            0.68,
+            0.56
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "On the surface the kittens huddle left in their only bed. Pip and Mum stand right.",
+      "cast": [
+        "mum",
+        "pip",
+        "moon"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "three cartons"
+      },
+      "after": {
+        "ship": "three cartons"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "pip",
+          "text": "Three of you in one bed?",
+          "kind": "speech",
+          "box": [
+            0.5,
+            0.1,
+            0.43,
+            0.105
+          ],
+          "tail": [
+            0.64,
+            0.46
+          ]
+        },
+        {
+          "panel": 1,
+          "speaker": "moon",
+          "text": "We take turns dreaming.",
+          "kind": "speech",
+          "box": [
+            0.066,
+            0.27,
+            0.39,
+            0.116
+          ],
+          "tail": [
+            0.215,
+            0.512
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "The rocket comes apart. Three cartons, two portholes, fins, scissors and nose cone float above the delighted cats.",
+      "cast": [
+        "mum",
+        "pip"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "three cartons"
+      },
+      "after": {
+        "ship": "dismantled"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "-",
+          "text": "I had an idea. Mum had scissors.",
+          "kind": "caption",
+          "box": [
+            0.12,
+            0.08,
+            0.76,
+            0.082
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "Silent beat. Three moon kittens sleep separately in their new beds, each dreaming of something different.",
+      "cast": [
+        "moon"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "dismantled"
+      },
+      "after": {
+        "ship": "three beds"
+      },
+      "lines": []
+    },
+    {
+      "scene": "Close on Pip, alarmed. Mum smiles. They lean on the kittens' old carton.",
+      "cast": [
+        "mum",
+        "pip"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "three beds"
+      },
+      "after": {
+        "ship": "three beds"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "pip",
+          "text": "Mum? How do we get home?",
+          "kind": "speech",
+          "box": [
+            0.077,
+            0.095,
+            0.53,
+            0.105
+          ],
+          "tail": [
+            0.27,
+            0.372
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "A ridiculous little jet of fire carries the two cats away in the tiny heart shoebox from the first page.",
+      "cast": [
+        "mum",
+        "pip"
+      ],
+      "panel_count": 1,
+      "before": {
+        "ship": "three beds"
+      },
+      "after": {
+        "ship": "three beds"
+      },
+      "lines": [
+        {
+          "panel": 1,
+          "speaker": "mum",
+          "text": "I kept the shoebox.",
+          "kind": "speech",
+          "box": [
+            0.105,
+            0.091,
+            0.53,
+            0.104
+          ],
+          "tail": [
+            0.426,
+            0.299
+          ]
+        },
+        {
+          "panel": 1,
+          "speaker": "-",
+          "text": "Well, it was a perfectly good box.",
+          "kind": "caption",
+          "box": [
+            0.14,
+            0.824,
+            0.72,
+            0.084
+          ]
+        }
+      ]
+    }
+  ]
+}
