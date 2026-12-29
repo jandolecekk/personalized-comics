@@ -35,6 +35,11 @@ class Production(unittest.TestCase):
         return subprocess.check_output(
             [sys.executable, SKILL / "scripts/comic.py", *args], text=True)
 
+    def test_catalog(self):
+        output = self.cli("styles")
+        for style in comic.STYLES:
+            self.assertIn(style + " — ", output)
+
     def test_example(self):
         target = self.root.parent / "example"
         self.cli("example", target)

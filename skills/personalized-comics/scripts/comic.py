@@ -148,6 +148,11 @@ def notes(path):
 
 
 def main():
+    import sys
+    if sys.argv[1:] == ["styles"]:
+        for key, description in STYLES.items():
+            print(key, description, sep=" — ")
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["example", "init", "plan", "approve", "export", "notes"])
     parser.add_argument("path", type=Path, help="New or existing project directory, or annotated PDF for notes")

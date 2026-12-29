@@ -58,6 +58,7 @@ Install [uv](https://docs.astral.sh/uv/) or use Python 3.10+ with the dependenci
 
 ```sh
 comic() { uv run --script skills/personalized-comics/scripts/comic.py "$@"; }
+comic styles
 book="$HOME/Comics/lighthouse"
 comic init "$book" --pages 4 --style watercolor --language Spanish
 ```
