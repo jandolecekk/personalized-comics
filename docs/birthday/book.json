@@ -1,0 +1,40 @@
+{
+  "title": "Some Assembly Required",
+  "language": "English",
+  "direction": "LTR",
+  "style": "adventure",
+  "continuity": "Pine lake at sunrise. Wooden dock. The diagram becomes a paper boat.",
+  "cast": {
+    "dad": "Warm brown skin, round red glasses, huge silver handlebar moustache, orange beanie, teal knit sweater, yellow suspenders.",
+    "daughter": "Adult with a high dark curly ponytail, gold hoops and a coral jacket."
+  },
+  "references": {"dad": ["portrait.png"]},
+  "pages": [
+    {
+      "scene": "The birthday box opens on the dock. A diagram shows a stool for one.",
+      "panel_count": 1, "cast": ["dad", "daughter"],
+      "after": {"diagram": "flat"},
+      "protected": [[0.04,0.25,0.4,0.29],[0.63,0.19,0.36,0.36]],
+      "lines": [{"panel":1,"speaker":"-","kind":"caption","box":[0.05,0.045,0.75,0.09],"font":"vera","text":"For Dad's sixtieth, I got him a fishing stool."}]
+    },
+    {
+      "scene": "Dad proudly displays the paper boat he folded from the diagram.",
+      "panel_count": 1, "cast": ["dad"], "before":{"diagram":"flat"}, "after":{"diagram":"paper boat"},
+      "protected": [[0.12,0.13,0.61,0.48]],
+      "lines": [{"panel":1,"speaker":"-","kind":"caption","box":[0.05,0.035,0.86,0.068],"font":"vera","text":"For once, he actually used the instructions."}]
+    },
+    {
+      "scene": "Close-up. He hammers a plank. Hide the full shape. The boat rests by the nail.",
+      "panel_count": 1, "cast": ["dad"], "before":{"diagram":"paper boat"}, "silent_panels":[1], "lines":[]
+    },
+    {
+      "scene": "Rear wide shot. Two rods, two people, one wide bench. The paper boat sits on the wet dock.",
+      "panel_count": 1, "cast": ["dad","daughter"],
+      "protected": [[0.26,0.26,0.48,0.33]],
+      "lines": [
+        {"panel":1,"speaker":"daughter","kind":"speech","font":"vera","balloon":"oval","box":[0.34,0.027,0.60,0.094],"tail":[0.65,0.30],"text":"Dad, it was only meant to seat one."},
+        {"panel":1,"speaker":"dad","kind":"speech","font":"vera","balloon":"oval","box":[0.05,0.135,0.43,0.088],"tail":[0.35,0.27],"text":"I know. I fixed it."}
+      ]
+    }
+  ]
+}
